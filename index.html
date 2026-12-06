@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="asm-quickref-shell" content="1">
+<meta name="theme-color" content="#f5f7f4">
+<meta name="color-scheme" content="light">
+<meta name="description" content="8086 指令、汇编概念和老师的复习重点。支持助记符、中文和汇编代码查询。">
+<title>8086 指令速查</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>:root {
+  color-scheme: light;
+  --page: #f5f7f4;
+  --surface: #fff;
+  --rail: #f0f3ef;
+  --ink: #172820;
+  --muted: #50645a;
+  --edge: #dce5dd;
+  --accent: #175e48;
+  --accent-strong: #104c3a;
+  --wash: #e6f3ea;
+  --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 88px; }
+body { margin: 0; color: var(--ink); background: var(--page); font-size: 1rem; line-height: 1.55; }
+button,input,select { font: inherit; }
+button { color: inherit; cursor: pointer; }
+button,a,input,select { -webkit-tap-highlight-color: transparent; }
+a { color: var(--accent-strong); }
+button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid #24785e; outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+h1,h2,h3,p,ul,pre { margin: 0; }
+h1,h2,h3 { line-height: 1.28; }
+.sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; overflow: hidden; }
+.skip { position: fixed; top: -90px; left: 14px; z-index: 10; background: white; padding: 10px 15px; border-radius: 8px; }
+.skip:focus { top: 10px; }
+.icon { display: inline-grid; width: 22px; height: 22px; flex: 0 0 auto; place-items: center; vertical-align: middle; }
+.icon svg { width: 100%; height: 100%; }
+.layout { display: grid; min-height: 100svh; grid-template-columns: 230px minmax(0,1fr); }
+.rail { position: sticky; top: 0; align-self: start; height: 100dvh; padding: 28px 16px 18px; display: flex; flex-direction: column; background: var(--rail); border-right: 1px solid var(--edge); }
+.brand { display: flex; align-items: center; text-align: left; gap: 10px; padding: 0 3px; border: 0; background: transparent; min-height: 44px; }
+.brand strong { display: block; line-height: 1.45; font-size: 15px; white-space: nowrap; }
+.brand small { display: block; color: var(--muted); font-size: 12px; }
+.brand-mark { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 12px; color: #fff; background: #1d634d; }
+.brand-mark .icon { width: 25px; height: 25px; }
+.navigation { display: grid; gap: 4px; margin-top: 36px; }
+.nav-item, .about-button { display: flex; align-items: center; gap: 11px; background: none; border: 0; border-radius: 9px; color: var(--muted); font-size: 15px; font-weight: 600; min-height: 46px; padding: 5px 12px; text-align: left; }
+.nav-item[aria-current] { background: #dcece1; color: #144e3a; font-weight: 750; }
+.nav-item:hover, .about-button:hover { color: var(--accent); background: #e4ede5; }
+.about-button { margin-top: auto; }
+.main-column { width: min(100%,980px); margin-inline: auto; padding: 28px 54px 25px; min-width: 0; }
+.search-header { position: sticky; z-index: 4; top: 0; background: var(--page); padding: 10px 0 9px; }
+body[data-view="home"] .search-header { position: static; padding-top: 0; }
+.hero-copy { display: none; }
+body[data-view="home"] .hero-copy { display: block; padding: 42px 0 26px; }
+.hero-copy h1 { font-size: clamp(30px, 5vw, 49px); letter-spacing: -.04em; font-weight: 790; }
+.hero-copy p { margin-top: 8px; color: var(--muted); }
+.search-form { display: flex; min-width: 0; align-items: center; gap: 8px; padding: 5px 5px 5px 13px; border: 1px solid #cbdacf; border-radius: 13px; background: var(--surface); box-shadow: 0 3px 10px #16362909; }
+.search-form:focus-within { border-color: #397c65; box-shadow: 0 0 0 3px #b9deca77; }
+.search-mark { width: 22px; height: 22px; color: var(--accent); }
+#query { flex: 1; width: 0; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); outline: none; font-size: 16px; }
+#query::placeholder { color: #526558; }
+.key-hint { display: grid; align-items: center; height: 26px; padding-inline: 8px; font: 14px var(--mono); color: #4d6657; background: #eef3ef; border: 1px solid var(--edge); border-radius: 6px; }
+.search-submit { min-height: 44px; padding: 0 16px; background: var(--accent); color: #fff; border: 0; border-radius: 9px; font-weight: 700; }
+.search-submit:hover { background: var(--accent-strong); }
+.icon-button { border: 0; padding: 0; min-width: 44px; min-height: 44px; display: grid; place-items: center; color: var(--muted); background: transparent; border-radius: 8px; }
+.icon-button:hover { color: var(--accent); background: var(--wash); }
+#main { overflow-wrap: anywhere; min-width: 0; outline: none; }
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 13px; }
+.quick-card { display: grid; grid-template-columns: 42px minmax(0,1fr) 18px; align-items: center; text-align: left; min-height: 86px; gap: 11px; padding: 12px; background: var(--surface); border: 1px solid var(--edge); border-radius: 14px; }
+.quick-card:hover { border-color: #aacbb9; }
+.quick-card > .icon:first-child { width: 42px; height: 42px; background: var(--wash); border-radius: 11px; color: var(--accent); }
+.quick-card:first-child > .icon:first-child svg, .quick-card:nth-child(2) > .icon:first-child svg { width: 23px; height: 23px; }
+.quick-card > .icon:last-child { width: 18px; height: 18px; color: #52695c; }
+.quick-copy strong,.quick-copy small { display: block; }
+.quick-copy strong { font-size: 1rem; }
+.quick-copy small { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+.recent { margin-top: 23px; }
+.block-heading { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; margin-bottom: 10px; }
+.block-heading .icon { width: 19px; height: 19px; color: var(--accent); }
+.section-header { padding: 17px 0 14px; }
+.section-header h1 { font-size: clamp(24px, 4vw, 34px); letter-spacing: -.025em; }
+.section-header p { margin-top: 6px; color: var(--muted); }
+.search-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 15px 12px; }
+.search-heading h1 { font-size: 20px; }
+.total { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.result-list { list-style: none; padding: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--edge); border-radius: 13px; }
+.result-list li + li { border-top: 1px solid var(--edge); }
+.result-row { appearance: none; width: 100%; display: grid; grid-template-columns: minmax(67px, 23%) minmax(0,1fr) 18px; gap: 9px; align-items: center; min-height: 61px; padding: 8px 13px; background: var(--surface); border: 0; text-align: left; }
+.result-row:is(:hover,:focus-visible) { background: #eaf4ed; }
+.result-row:focus-visible { outline-offset: -3px; }
+.result-symbol { font: 730 .94rem/1.35 var(--mono); color: var(--accent-strong); }
+.result-text { min-width: 0; }
+.result-text strong { display: block; font-size: .94rem; font-weight: 660; }
+.result-text small { display: block; font-size: .82rem; color: var(--muted); margin-top: 2px; }
+.result-row > .icon { width: 17px; height: 17px; color: #597467; }
+.empty-note { margin-bottom: 12px; color: var(--muted); }
+.more-button { margin-top: 12px; min-height: 44px; border: 1px solid var(--edge); border-radius: 9px; color: var(--accent-strong); font-weight: 650; background: var(--surface); padding: 6px 14px; }
+.pasted-source { margin-bottom: 10px; padding: 3px 10px; border: 1px solid var(--edge); background: var(--surface); border-radius: 9px; }
+.pasted-source summary { padding: 9px 2px; font-size: .9rem; cursor: pointer; }
+.pasted-source pre { padding: 6px 5px 10px; max-height: 260px; overflow: auto; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; font: .91rem/1.55 var(--mono); }
+.catalog-filter { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--muted); font-size: .9rem; }
+.select-wrap { position: relative; }
+.select-wrap select { appearance: none; max-width: 100%; padding: 5px 36px 5px 11px; min-height: 44px; border-radius: 8px; border: 1px solid var(--edge); color: var(--ink); background: white; }
+.select-wrap .icon { position: absolute; pointer-events: none; top: 50%; right: 10px; transform: translateY(-50%); width: 16px; height: 16px; }
+.category-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.category-row { background: var(--surface); border: 1px solid var(--edge); border-radius: 10px; text-align: left; display: grid; grid-template-columns: 24px minmax(0,1fr) auto 16px; align-items: center; gap: 8px; padding: 8px 11px; min-height: 54px; }
+.category-row:hover { border-color: #a8cbb7; }
+.category-row > .icon:first-child { color: var(--accent); width: 20px; height: 20px; }
+.category-row > .icon:last-child { color: var(--muted); width: 16px; height: 16px; }
+.category-row strong { font-size: .93rem; }
+.chapters { display: grid; gap: 8px; }
+.chapter { background: var(--surface); border: 1px solid var(--edge); border-radius: 12px; }
+.chapter summary { display: flex; align-items: center; gap: 11px; list-style: none; min-height: 64px; cursor: pointer; padding: 9px 13px; }
+.chapter summary::-webkit-details-marker { display: none; }
+.chapter summary > .icon { margin-left: auto; color: var(--accent); width: 19px; height: 19px; }
+.chapter[open] summary > .icon { transform: rotate(180deg); }
+.chapter-no { display: grid; place-items: center; min-width: 37px; min-height: 37px; background: var(--wash); color: var(--accent-strong); border-radius: 10px; font: 700 15px var(--mono); }
+.chapter-info strong, .chapter-info small { display: block; }
+.chapter-info small { color: var(--muted); font-size: .82rem; }
+.topic { margin-inline: 13px; border-top: 1px solid var(--edge); padding: 11px 0 13px; }
+.topic h2 { font-size: .99rem; }
+.topic p { color: var(--muted); margin: 4px 0 6px; }
+.topics-links { display: flex; flex-wrap: wrap; gap: 5px; }
+.topic-link,.alias { padding: 4px 10px; min-height: 44px; border: 1px solid #d7e7dc; background: #f2f8f3; color: var(--accent-strong); border-radius: 8px; }
+.topic-link { font-size: .89rem; }
+.topic-link:hover,.alias:hover { background: var(--wash); border-color: #a9c9b4; }
+.detail-navigation { min-height: 46px; margin-top: 4px; display: flex; align-items: center; }
+.back-button { display: flex; gap: 3px; align-items: center; min-height: 44px; padding: 4px 8px 4px 0; border: 0; background: transparent; color: var(--accent-strong); font-size: .92rem; font-weight: 680; }
+.back-button .icon { height: 18px; width: 18px; }
+.entry-header { margin-top: 6px; padding: 20px 21px; border-radius: 15px; border: 1px solid var(--edge); background: linear-gradient(125deg,#fff 60%,#eff7f0); }
+.metadata { display: flex; flex-wrap: wrap; gap: 6px 9px; align-items: center; font-size: .82rem; color: var(--muted); }
+.primary-label { background: var(--wash); color: var(--accent-strong); padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+.entry-name { margin-top: 8px; font: 760 clamp(30px,6vw,54px)/1.13 var(--mono); letter-spacing: -.035em; outline: none; }
+.entry-title { margin-top: 3px; font-size: 1.12rem; font-weight: 700; }
+.entry-meaning { margin-top: 11px; color: #3f5448; line-height: 1.65; }
+.alias-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 10px; color: var(--muted); font-size: .85rem; }
+.alias { font: 650 .83rem var(--mono); min-height: 36px; }
+.detail-fields { margin-top: 13px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.detail-block { min-width: 0; padding: 11px 13px; border: 1px solid var(--edge); border-radius: 11px; background: var(--surface); }
+.detail-block h2 { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: .92rem; }
+.detail-block .icon { width: 18px; height: 18px; color: var(--accent); }
+.detail-block p,.detail-block code { line-height: 1.52; color: #3f5448; }
+.signature code { font-family: var(--mono); font-size: .94rem; }
+.example { margin-top: 14px; }
+.example-header { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+.example h2 { font-size: 1.05rem; }
+.copy-button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--accent-strong); padding: 3px 5px; border: 0; border-radius: 7px; background: none; font-size: .91rem; }
+.copy-button:hover { background: var(--wash); }
+.copy-button .icon { width: 18px; height: 18px; }
+.example pre { color: #edf5ee; background: #172c24; border-radius: 10px; padding: 12px 13px; }
+.example-result { margin-top: 7px; color: #455b4f; }
+.tip { margin-top: 15px; background: #fff7e7; border-color: #e9dbbb; }
+.tip h2,.tip h2 .icon,.tip p { color: #674817; }
+.related { margin-top: 20px; }
+.footer { display: flex; justify-content: space-between; align-items: center; margin-top: 25px; border-top: 1px solid var(--edge); color: var(--muted); font-size: .82rem; }
+.footer button { min-height: 42px; border: 0; background: transparent; color: var(--accent); font-size: .84rem; }
+#about-dialog { width: min(470px,calc(100% - 28px)); color: var(--ink); background: var(--surface); border: 1px solid var(--edge); border-radius: 15px; padding: 18px; }
+#about-dialog::backdrop { background: #132a20a3; }
+.dialog-top { display: flex; align-items: center; justify-content: space-between; }
+.dialog-top h2 { font-size: 1.22rem; }
+#about-dialog p { margin-top: 8px; }
+.reference-links { margin-top: 10px; padding-left: 20px; }
+.toast { position: fixed; z-index: 9; bottom: max(17px,env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 8px 13px; background: #143629; color: white; border-radius: 10px; text-align: center; font-size: .88rem; max-width: calc(100% - 20px); }
+.noscript { padding: 16px; }
+@media (max-width: 780px) {
+  html { scroll-padding-top: 75px; }
+  .layout { display: block; }
+  .rail { position: static; height: auto; background: var(--page); border: 0; display: flex; flex-direction: row; align-items: center; padding: max(9px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 7px max(14px,env(safe-area-inset-left)); }
+  .brand { gap: 8px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+  .brand-mark .icon { width: 22px; height: 22px; }
+  .brand strong { font-size: 14px; }
+  .brand small { display: none; }
+  .about-button { margin: 0 0 0 auto; padding: 0; min-width: 44px; min-height: 44px; justify-content: center; }
+  .about-button > span:last-child { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .navigation { position: fixed; z-index: 5; bottom: 0; left: 0; right: 0; margin: 0; background: var(--surface); display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; border-top: 1px solid var(--edge); padding: 4px max(13px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(13px,env(safe-area-inset-left)); }
+  .nav-item { min-height: 49px; flex-direction: column; justify-content: center; gap: 0; font-size: .78rem; padding: 3px 5px; }
+  .nav-item[data-view="home"] > span:last-child { letter-spacing: .05em; }
+  .nav-item .icon { height: 21px; width: 21px; }
+  .main-column { width: auto; padding: 0 max(14px,env(safe-area-inset-right)) 76px max(14px,env(safe-area-inset-left)); }
+  .search-header { padding: 5px 0 7px; }
+  body[data-view="home"] .hero-copy { padding: 10px 0 16px; }
+  .hero-copy h1 { font-size: 33px; }
+  .hero-copy p { font-size: .95rem; margin-top: 5px; }
+  .search-form { gap: 5px; padding-left: 9px; }
+  .search-mark,.search-mark .icon { width: 20px; }
+  .search-submit { padding-inline: 12px; }
+  .key-hint { display: none; }
+  .quick-grid { grid-template-columns: 1fr; gap: 7px; margin-top: 7px; }
+  .quick-card { min-height: 71px; }
+  .result-row { min-height: 59px; padding-inline: 10px; }
+  .category-list { grid-template-columns: 1fr; }
+  .entry-header { padding: 13px; }
+  .entry-name { font-size: clamp(29px,9vw,42px); }
+  .entry-title { font-size: 1.06rem; }
+  .entry-meaning { margin-top: 7px; }
+  .detail-block { padding: 8px 9px; }
+  .detail-block p { font-size: .92rem; }
+  .alias { min-height: 40px; }
+  .footer { margin-top: 18px; }
+  .toast { bottom: calc(63px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 345px) {
+  .hero-copy h1 { font-size: 29px; }
+  .search-submit { padding-inline: 7px; }
+  .search-mark { display: none; }
+  .detail-fields { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: background-color 110ms,border-color 110ms,color 110ms; }
+}
+
+/* The home search is the only large surface; result pages keep the search bar compact. */
+body[data-view="home"] .search-header {
+  position: relative; isolation: isolate;
+  overflow: hidden;
+  padding: 28px 31px 31px;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 98% 20%, #34785c 0%, transparent 55%), #16422f;
+  color: #f5fff7;
+}
+body[data-view="home"] .search-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 42%;
+  background-image: radial-gradient(#b4dfc488 1px, transparent 1.35px);
+  background-size: 13px 13px;
+  mask-image: linear-gradient(to right, transparent, #000);
+  pointer-events: none;
+}
+body[data-view="home"] .hero-copy { padding: 2px 0 22px; }
+body[data-view="home"] .hero-copy p { color: #dceee0; }
+body[data-view="home"] .search-form { color: var(--ink); border-color: #c4dfce; box-shadow: 0 5px 18px #0c281d29; }
+body[data-view="home"] .search-form:focus-within { border-color: #badaca; box-shadow: 0 0 0 3px #84c5a4; }
+body[data-view="home"] .quick-grid { margin-top: 15px; }
+@media (max-width: 780px) {
+  body[data-view="home"] .search-header { padding: 15px 11px 12px; border-radius: 16px; }
+  body[data-view="home"] .hero-copy { padding: 1px 3px 13px; }
+  body[data-view="home"] .hero-copy h1 { font-size: clamp(27px,8vw,34px); }
+  body[data-view="home"] .quick-grid { margin-top: 10px; }
+  .alias { min-height: 44px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="layout">
+  <aside class="rail">
+    <button id="brand" class="brand" type="button"><span class="brand-mark" data-icon="terminal"></span><span><strong>8086 指令速查</strong><small>MASM 学习参考</small></span></button>
+    <nav class="navigation" aria-label="主要功能">
+      <button class="nav-item" type="button" data-view="home" aria-current="page"><span data-icon="search"></span><span>查询</span></button>
+      <button class="nav-item" type="button" data-view="browse"><span data-icon="grid"></span><span>目录</span></button>
+      <button class="nav-item" type="button" data-view="review"><span data-icon="book"></span><span>复习</span></button>
+    </nav>
+    <button id="about" class="about-button" type="button"><span data-icon="info"></span><span>关于词库</span></button>
+  </aside>
+  <div class="main-column">
+    <header id="search-header" class="search-header">
+      <div class="hero-copy"><h1>汇编指令速查</h1><p>查写法、看标志位、读例子。</p></div>
+      <form id="search-form" class="search-form" role="search">
+        <label for="query" class="sr-only">查询指令、汇编代码或中文含义</label>
+        <span class="search-mark" data-icon="search"></span>
+        <input id="query" type="text" inputmode="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="输入指令、中文，或粘贴代码">
+        <button id="clear" class="icon-button" type="button" aria-label="清除搜索" hidden><span data-icon="close"></span></button>
+        <span class="key-hint" aria-hidden="true">/</span>
+        <button id="submit" class="search-submit" type="submit">查找</button>
+      </form>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer class="footer"><span>8086 · MASM</span><button id="footer-about" type="button">词库与来源</button></footer>
+  </div>
+</div>
+<p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="about-dialog" aria-labelledby="about-title">
+  <div class="dialog-top">
+    <h2 id="about-title">关于词库</h2>
+    <form method="dialog"><button class="icon-button" aria-label="关闭"><span data-icon="close"></span></button></form>
+  </div>
+  <p>按《汇编基础》01–05、老师划的重点和配套速查手册整理。第 6 章扩展单独标出处理器要求。</p>
+  <p>可用中文、助记符或一段汇编搜索。代码会在本机匹配词条。</p>
+  <p id="offline-status" hidden></p>
+  <ul class="reference-links">
+    <li><a href="https://bitsavers.trailing-edge.com/components/intel/8086/9800722-03_The_8086_Family_Users_Manual_Oct79.pdf">Intel 8086 参考手册</a></li>
+    <li><a href="https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html">Intel 指令集参考</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/cpp/assembler/masm/operators-reference?view=msvc-170">Microsoft MASM 操作符参考</a></li>
+  </ul>
+</dialog>
+<noscript><p class="noscript">请用支持网页脚本的浏览器打开，以使用查询功能。</p></noscript>
+<script>const categories = [
+  ['data', '数据传送', '03'], ['math', '算术运算', '03'], ['bits', '逻辑与移位', '03'],
+  ['flow', '比较、跳转与循环', '04'], ['strings', '串操作', '04'], ['flags', '标志位', '03'],
+  ['stack', '堆栈与子程序', '05'], ['system', '中断与 I/O', '01'], ['masm', 'MASM 伪指令与操作符', '02'],
+  ['ext', '32 位与后续扩展', '06']
+];
+const entries = [];
+const same = '不修改 FLAGS。';
+const status = '更新 CF、OF、SF、ZF、AF、PF。CF 看无符号进位或借位，OF 看有符号溢出。';
+const logic = 'CF=0、OF=0。SF、ZF、PF 由结果决定，AF 未定义。';
+function add(category, name, title, syntax, meaning, flags, example, result, pitfall, related, options = {}) {
+  entries.push({category,name,title,syntax,meaning,flags,example,result,pitfall,related:related.split(' ').filter(Boolean),...options});
+}
+
+add('data','MOV','复制数据','MOV 目的, 源','将寄存器、内存或立即数中的值复制到目的操作数。写法是先目的、后源。',same,'MOV BX, 0100H\nMOV AX, [BX]','AX 得到 DS:0100H 处的 16 位字。BX 仍为 0100H。','一般不能内存到内存，源和目的位宽须相同。CS 不能作目的；不能直接写 MOV DS, @DATA。','LEA XCHG MOVSB',{keywords:'赋值 传送 复制 读内存'});
+add('data','XCHG','交换两个值','XCHG 寄存器, 寄存器/内存','交换两边原有的值，不需要临时寄存器。',same,'XCHG AX, BX','AX=1、BX=2 时，交换后 AX=2、BX=1。','不能交换两个内存操作数，也没有立即数或段寄存器形式。','MOV XADD');
+add('data','LEA','取有效地址','LEA r16, 内存地址表达式','计算源地址表达式的有效偏移地址，把偏移送入寄存器。不会读取该地址处的数据。',same,'LEA SI, [BX+DI+4]','BX=0100H、DI=2 时，SI=0106H。','LEA AX,[BX] 取偏移，MOV AX,[BX] 取偏移所指向的值。OFFSET 适合已有名称的静态符号。','MOV OFFSET LDS LES',{keywords:'地址 偏移 取地址 有效地址 EA'});
+add('data','LDS','装入远指针到 DS:寄存器','LDS r16, m16:16','从内存读一个远指针。低地址的字送指定寄存器，紧接的字送 DS。',same,'LDS SI, farPtr','若 farPtr 存着偏移 1200H 和段值 2345H，SI=1200H、DS=2345H。','会改 DS，之后默认使用 DS 的数据访问会到新段。','LES LEA MOV');
+add('data','LES','装入远指针到 ES:寄存器','LES r16, m16:16','从内存读远指针的偏移到寄存器，再将其段值送 ES。',same,'LES DI, farPtr','若 farPtr 存着偏移 0020H 和段值 3000H，ES:DI=3000H:0020H。','串操作的目的常用 ES:DI，设 ES 时别误改 DS。','LDS LEA STOSB');
+add('data','XLAT','按 AL 查字节表','XLAT','把 AL 当作无符号索引，读取 DS:[BX+旧 AL] 处的一个字节并写回 AL。',same,'MOV BX, OFFSET tab\nMOV AL, 2\nXLAT','若 tab 为 10H,20H,30H，AL 变为 30H。','表基址是 BX，索引和结果都是 AL。结果会覆盖原索引。','LEA MOV LODSB',{aliases:['XLATB'],keywords:'查表 换码 转码'});
+add('data','CBW','把 AL 符号扩展到 AX','CBW','保留 AL，用其最高位填满 AH。',same,'MOV AL, 98H\nCBW','AX=FF98H，保留原 8 位补码的数值。','正数填 00H，负数填 FFH。无符号扩展可清 AH。','CWD MOVSX MOVZX IDIV');
+add('data','CWD','把 AX 符号扩展到 DX:AX','CWD','保留 AX，用 AX 的最高位填满 DX。常在 16 位有符号除法前使用。',same,'MOV AX, 0098H\nCWD','DX=0000H，AX=0098H。此处判断的是 AX 的位 15。','DX 取决于 AX 的符号，别拿 AL 的最高位判断。','CBW CDQ IDIV DIV');
+add('data','NOP','空操作','NOP','执行后继续到下一条指令。可用于占位。',same,'NOP','通用寄存器和数据内存不因这条指令改变。','','XCHG WAIT');
+add('math','ADD','加法','ADD 目的, 源','目的 ← 目的 + 源。相同的结果位型既可按有符号解释，也可按无符号解释。',status,'MOV AL, 7FH\nADD AL, 1','AL=80H，OF=1、CF=0。','CF 和 OF 含义不同。多字加法由低位 ADD 开始，高位用 ADC。','ADC INC SUB LEA',{keywords:'相加 加法 进位 溢出'});
+add('math','ADC','带进位加法','ADC 目的, 源','目的 ← 目的 + 源 + 执行前的 CF。适合把低位进位加到高位。',status,'ADD AX, BX\nADC DX, CX','把 CX:BX 加到 DX:AX，低字的进位由 ADC 用掉。','两条指令之间别插入会改 CF 的指令。','ADD SBB INC CLC',{keywords:'多字 进位 加法'});
+add('math','INC','加一','INC r/m','目的加 1，常用于递增索引或计数。','更新 OF、SF、ZF、AF、PF；CF 保持原值。','MOV AL, 0FFH\nINC AL','AL=00H，ZF=1；CF 仍为执行前的值。','对 CF 的影响与 ADD 目的,1 不同。','ADD DEC ADC');
+add('math','SUB','减法','SUB 目的, 源','目的 ← 目的 − 源。常用于求差、换算和低字减法。',status,'MOV AL, 77H\nSUB AL, 80H','AL=F7H，CF=1、OF=1。','无符号下 77H 小于 80H，所以借位；有符号下 119−(−128) 超出 8 位范围。','SBB DEC CMP NEG');
+add('math','SBB','带借位减法','SBB 目的, 源','目的 ← 目的 − 源 − 执行前的 CF。适合把低位借位减到高位。',status,'SUB AX, BX\nSBB DX, CX','从 DX:AX 减去 CX:BX。','CF 是输入，也是本条指令计算后新产出的借位标志。','SUB ADC CMP CMC');
+add('math','DEC','减一','DEC r/m','目的减 1，常用于倒计数。','更新 OF、SF、ZF、AF、PF；CF 保持原值。','MOV CX, 1\nDEC CX','CX=0，ZF=1。','DEC CX / JNZ 会用到被 DEC 改写的标志。LOOP 不改标志。','INC SUB LOOP');
+add('math','NEG','取相反数','NEG r/m','计算 0−目的，按操作数位宽写回。常用于有符号数取反号。',status,'MOV AL, 5\nNEG AL','AL=FBH，表示 −5。','原值为 0 时 CF=0，否则 CF=1。对 8 位 80H 取负，结果仍是 80H，OF=1。','SUB NOT CMP');
+add('math','MUL','无符号乘法','MUL r/m8 或 MUL r/m16','8 位：AL×源 → AX。16 位：AX×源 → DX:AX。','乘积高半为零时 CF=OF=0，否则均为 1。SF、ZF、AF、PF 未定义。','MOV AL, 20\nMOV BL, 15\nMUL BL','AX=012CH，即十进制 300，CF=OF=1。','8086 只有一个显式操作数，不能写 MUL AX, BX 或 MUL 10。','IMUL DIV IDIV SHL',{keywords:'无符号相乘 乘法'});
+add('math','IMUL','有符号乘法','IMUL r/m8 或 IMUL r/m16','8086 的单操作数形式：AL×源 → AX，或 AX×源 → DX:AX，按补码解释。','乘积可用原操作数宽度表示时 CF=OF=0，否则均为 1。SF、ZF、AF、PF 未定义。','MOV AL, -3\nMOV BL, 5\nIMUL BL','AX=FFF1H，即 −15；CF=OF=0。','立即数或带显式目的寄存器的扩展形式要看 CPU 代际，原始 8086 只认单操作数形式。','MUL IDIV CBW CWD');
+add('math','DIV','无符号除法','DIV r/m8 或 DIV r/m16','8 位除数：AX÷源，商在 AL、余数在 AH。16 位除数：DX:AX÷源，商在 AX、余数在 DX。','CF、OF、SF、ZF、AF、PF 未定义。除数为零或商超范围会触发 0 号异常。','MOV AX, 37\nMOV BL, 10\nDIV BL','AL=3，AH=7。','若用原有 16 位 AX 作无符号被除数，先把 DX 清零。不要凭 CF 判断溢出。','IDIV MUL CWD AAM SHR',{keywords:'除法 商 余数 除零'});
+add('math','IDIV','有符号除法','IDIV r/m8 或 IDIV r/m16','使用与 DIV 相同的寄存器位置，操作数按补码解释。商向 0 截断，非零余数跟被除数同号。','CF、OF、SF、ZF、AF、PF 未定义。除数为零或商超范围会触发 0 号异常。','MOV AX, -13\nCWD\nMOV BX, 5\nIDIV BX','AX=FFFEH（−2），DX=FFFDH（−3）。','把 AL 或 AX 当成窄被除数时先 CBW 或 CWD，不能一律把高半清零。','DIV IMUL CBW CWD SAR',{keywords:'有符号除法 商 余数'});
+add('math','DAA','压缩 BCD 加法调整','DAA','在对两个压缩 BCD 字节做 ADD/ADC 后调整 AL，把结果修成有效的两位十进制编码。','CF、AF 表示十进制调整涉及的进位；SF、ZF、PF 看 AL，OF 未定义。','MOV AL, 25H\nADD AL, 37H\nDAA','机器的二进制加法先得到 5CH，调整后 AL=62H。','放在压缩 BCD 加法后，不能改写加法给它留下的 CF、AF。','DAS AAA AAM ADD',{keywords:'BCD 十进制调整'});
+add('math','DAS','压缩 BCD 减法调整','DAS','在压缩 BCD 减法后调整 AL，得到两位十进制编码。','更新 CF、AF、SF、ZF、PF；OF 未定义。','MOV AL, 32H\nSUB AL, 17H\nDAS','二进制差为 1BH，调整得到 15H。','','DAA AAS SUB');
+add('math','AAA','非压缩 BCD 加法调整','AAA','个位放 AL 低四位，AL 高四位清零。有个位进位时 AH 加 1。','调整时 AF=CF=1，否则两者为 0；OF、SF、ZF、PF 未定义。','MOV AX, 0008H\nADD AL, 7\nAAA','AX=0105H，AH、AL 分别保存十位 1 和个位 5。','若要显示字符，还需把数字 0～9 转成 ASCII。','AAS DAA AAM');
+add('math','AAS','非压缩 BCD 减法调整','AAS','借位时调整 AL 低四位并使 AH 减 1，最终 AL 高四位清零。','调整时 AF=CF=1，否则两者为 0；OF、SF、ZF、PF 未定义。','MOV AX, 0102H\nSUB AL, 7\nAAS','十位 1 借给个位，调整后 AX=0005H。','','AAA DAS AAD');
+add('math','AAM','把乘积拆成十位和个位','AAM','按十进制把 AL 除以 10，商写入 AH，余数写入 AL。','SF、ZF、PF 看 AL；OF、AF、CF 未定义。','MOV AL, 7\nMOV BL, 8\nMUL BL\nAAM','AX=0506H，得到十位 5 和个位 6。','这里是非压缩 BCD 乘法，有效的一位十进制数字为 0～9。','AAD AAA MUL');
+add('math','AAD','把十位和个位合成二进制','AAD','AL ← AH×10+AL 的低 8 位，AH ← 0。可在非压缩 BCD 除法前准备 AX。','SF、ZF、PF 看 AL；OF、AF、CF 未定义。','MOV AX, 0506H\nAAD','AX=0038H，即十进制 56。','','AAM AAS DIV');
+add('bits','AND','按位与','AND 目的, 源','只有两个对应位都为 1，结果位才为 1。常用掩码清零指定的位。',logic,'MOV BL, 0FFH\nAND BL, 0F6H','BL=F6H，第 0、3 位清零。','掩码为 1 的位保留原值。不想写回时用 TEST。','TEST OR XOR NOT',{keywords:'掩码 清零 清位 与运算'});
+add('bits','OR','按位或','OR 目的, 源','对应位至少一个为 1，结果位就是 1。掩码中为 1 的位会被置位。',logic,'MOV AL, 0\nOR AL, 09H','AL=09H，第 0、3 位置 1。','','AND XOR TEST',{keywords:'掩码 置位'});
+add('bits','XOR','按位异或','XOR 目的, 源','对应位不同时结果为 1。可用来翻转指定的位，也常用于把寄存器清零。',logic,'MOV AL, 09H\nXOR AL, 01H','AL=08H，只有最低位翻转。','XOR AX,AX 会更新标志；MOV AX,0 保留标志。','AND OR NOT TEST',{keywords:'清零 取反 翻转 掩码'});
+add('bits','NOT','按位取反','NOT r/m','每一位单独取反，0 变 1，1 变 0。',same,'MOV AL, 05H\nNOT AL','AL=FAH。','NOT 取反位；若要数学上的负数，用 NEG。','NEG XOR');
+add('bits','TEST','按位测试','TEST 目的, 源','计算按位与，用结果更新标志，两个操作数的值保持原样。',logic,'TEST AL, 1\nJNZ odd','AL 最低位为 1 时，ZF=0，于是跳到 odd。','想判断某几位是否全为 1 时，TEST 的非零只能说明其中至少一个为 1。','AND CMP JNZ BT',{keywords:'掩码 奇偶 测试 判零'});
+const shiftFlags = '计数非零时，CF 接最后移出的位，SF、ZF、PF 看结果，AF 未定义。移 1 位时 OF 有定义，多位时 OF 未定义。计数 0 不改标志。';
+const shiftTip = '原始 8086 的计数只能写 1 或 CL。直接写立即数 2、3 等从 80186 才支持。';
+add('bits','SHL','逻辑左移','SHL r/m, 1 或 SHL r/m, CL','向左移，右端补 0。移 1 位的 OF 为新最高位 XOR CF。SAL 是同义写法。',shiftFlags,'MOV AL, 81H\nSHL AL, 1','AL=02H，CF=1，OF=1。',shiftTip,'SHR SAR RCL ADD',{aliases:['SAL'],keywords:'左移 乘2'});
+add('bits','SHR','逻辑右移','SHR r/m, 1 或 SHR r/m, CL','向右移，左端补 0。移 1 位时 OF 等于操作数原最高位。',shiftFlags,'MOV AL, 81H\nSHR AL, 1','AL=40H，CF=1，OF=1。',shiftTip,'SAR SHL RCR DIV',{keywords:'右移 无符号 折半 除2'});
+add('bits','SAR','算术右移','SAR r/m, 1 或 SAR r/m, CL','向右移，高端用原符号位填充。移 1 位时 OF=0。',shiftFlags,'MOV AL, -3\nSAR AL, 1','AL=FEH，即 −2。','SAR 对负奇数折半向负无穷取整，IDIV 向 0 截断。'+shiftTip,'SHR SHL IDIV');
+const rotateFlags = 'CF 得到最后旋出的位。移 1 位时 OF 有定义，多位时 OF 未定义。SF、ZF、AF、PF 保持。计数 0 不改标志。';
+add('bits','ROL','不经 CF 循环左移','ROL r/m, 1 或 ROL r/m, CL','最高位绕回最低位，同时写入 CF。旧 CF 不参加循环。移 1 位时 OF=新最高位 XOR CF。',rotateFlags,'MOV AL, 81H\nROL AL, 1','AL=03H，CF=1。',shiftTip,'ROR RCL SHL');
+add('bits','ROR','不经 CF 循环右移','ROR r/m, 1 或 ROR r/m, CL','最低位绕回最高位，同时写入 CF。旧 CF 不参加循环。移 1 位时 OF 是结果最高两位的异或。',rotateFlags,'MOV AL, 01H\nROR AL, 1','AL=80H，CF=1。',shiftTip,'ROL RCR SHR');
+add('bits','RCL','经 CF 循环左移','RCL r/m, 1 或 RCL r/m, CL','最高位进 CF，旧 CF 进最低位。移 1 位时 OF=新最高位 XOR CF。',rotateFlags,'SHL AX, 1\nRCL DX, 1','DX:AX 整体左移一位，AX 原最高位通过 CF 接到 DX 最低位。',shiftTip,'ROL RCR SHL');
+add('bits','RCR','经 CF 循环右移','RCR r/m, 1 或 RCR r/m, CL','最低位进 CF，旧 CF 进最高位。移 1 位时 OF 是结果最高两位的异或。',rotateFlags,'SHR DX, 1\nRCR AX, 1','DX:AX 整体逻辑右移一位，DX 原最低位通过 CF 接到 AX 最高位。',shiftTip,'ROR RCL SHR');
+
+add('flow','CMP','比较两个值','CMP 目的, 源','计算 目的−源，只用差更新标志。常接 JE、JB、JL 等条件跳转。',status,'CMP AX, BX\nJE equal','AX=BX 时 ZF=1，JE 跳转。两个寄存器原值都保留。','大小比较前先确定数据解释：无符号用 JA/JB，有符号用 JG/JL。','SUB TEST JE JA JG',{page:'03',keywords:'比较 大小 减 相等'});
+add('flow','JMP','无条件跳转','JMP 标号 / r16 / 内存指针','直接改变下一条指令的位置。段内只改 IP，段间改 CS:IP。',same,'JMP done\n; 跳过这里\ndone: NOP','执行流直接到 done。','JMP 不保存返回地址。8086 可以用寄存器内的偏移做段内间接跳转。','CALL JE JNE');
+const jumpRules = [
+  ['JE JZ','相等或结果为零','ZF=1','CMP AX, BX','AX 等于 BX 时跳转。','JNE CMP TEST','相等 等于 零 等于零 =='],
+  ['JNE JNZ','不等或结果非零','ZF=0','CMP AX, BX','AX 不等于 BX 时跳转。','JE CMP TEST','不相等 不等于 非零 !='],
+  ['JB JC JNAE','无符号小于或有进位','CF=1','CMP AX, BX','按无符号数比较，AX 小于 BX 时跳转。','JAE JBE JL CLC','无符号小于 低于 有借位 有进位 <'],
+  ['JAE JNB JNC','无符号大于等于或无进位','CF=0','CMP AX, BX','按无符号数比较，AX 大于等于 BX 时跳转。','JA JB JGE','无符号大于等于 无符号不小于 无借位 无进位 >= ≥'],
+  ['JBE JNA','无符号小于等于','CF=1 或 ZF=1','CMP AX, BX','按无符号数比较，AX 小于等于 BX 时跳转。','JB JA JLE','无符号小于等于 无符号不大于 <= ≤'],
+  ['JA JNBE','无符号大于','CF=0 且 ZF=0','CMP AX, BX','按无符号数比较，AX 大于 BX 时跳转。','JAE JBE JG','无符号大于 高于 >'],
+  ['JL JNGE','有符号小于','SF≠OF','CMP AX, BX','按有符号数比较，AX 小于 BX 时跳转。','JGE JLE JB','有符号小于 小于 <'],
+  ['JGE JNL','有符号大于等于','SF=OF','CMP AX, BX','按有符号数比较，AX 大于等于 BX 时跳转。','JG JL JAE','有符号大于等于 有符号不小于 >= ≥'],
+  ['JLE JNG','有符号小于等于','SF≠OF 或 ZF=1','CMP AX, BX','按有符号数比较，AX 小于等于 BX 时跳转。','JL JG JBE','有符号小于等于 有符号不大于 <= ≤'],
+  ['JG JNLE','有符号大于','SF=OF 且 ZF=0','CMP AX, BX','按有符号数比较，AX 大于 BX 时跳转。','JGE JLE JA','有符号大于 大于 >'],
+  ['JS','结果的符号位为 1','SF=1','TEST AX, AX','AX 位 15 为 1 时跳转。','JNS JL TEST','符号位 负 负数'],
+  ['JNS','结果的符号位为 0','SF=0','TEST AX, AX','AX 的位 15 为 0 时跳转，包括 AX=0。','JS JGE TEST','符号位 非负 正数'],
+  ['JO','有符号溢出时跳转','OF=1','ADD AL, 1','若 AL 原为 7FH，则此处会跳转。','JNO ADD SUB','有符号溢出'],
+  ['JNO','没有有符号溢出时跳转','OF=0','ADD AL, 1','若 AL 原为 02H，则此处会跳转。','JO ADD','无溢出 没有溢出'],
+  ['JP JPE','低字节的 1 有偶数个','PF=1','TEST AL, AL','AL 为 03H 时有两个 1，会跳转。','JNP TEST','奇偶校验 偶校验 偶数个1'],
+  ['JNP JPO','低字节的 1 有奇数个','PF=0','TEST AL, AL','AL 为 01H 时有一个 1，会跳转。','JP TEST','奇偶校验 奇校验 奇数个1']
+];
+for (const [names,title,condition,setup,result,related,keywords] of jumpRules) {
+  const [name,...aliases] = names.split(' ');
+  add('flow',name,title,`${name} 标号`,`当 ${condition} 时跳到目标标号。标志来自此前执行的指令。`,
+    '读取条件所需的标志位。不修改 FLAGS。',`${setup}\n${name} done`,result,
+    name === 'JS' || name === 'JNS' ? '检查的是当前 SF。比较带符号大小通常要综合 SF 和 OF，用 JL/JGE。'
+      : '原始 8086 的 Jcc 是短跳转，相对下一条指令的位移为 −128～+127 字节。检查此前哪一条指令最后设置了标志。',
+    `Jcc ${related}`,{aliases,keywords:`跳转 条件分支 ${keywords}`});
+}
+add('flow','Jcc','条件跳转总表','Jcc 标号（cc 是条件的占位写法）','相等看 ZF，无符号大小看 CF/ZF，有符号大小看 SF 与 OF 的关系，也可能用 ZF。','各条读取所需状态标志，均不修改 FLAGS。','CMP AX, BX\nJB less_unsigned\nJL less_signed','若 AX=FFFFH、BX=0001H，JB 不跳，JL 跳。','没有名为 Jcc 的实际机器指令。使用 JE、JB、JL 等具体助记符。','JE JNE JA JAE JB JBE JG JGE JL JLE',{keywords:'有符号无符号对照 大小比较 分支 跳转总表',compare:['JE','JNE','JA','JAE','JB','JBE','JG','JGE','JL','JLE']});
+add('flow','LOOP','按 CX 计数循环','LOOP 短标号','CX 先减 1，减后非零才跳转。',same,'MOV CX, 3\nagain: INC AX\nLOOP again','INC AX 执行三次，最后 CX=0。','CX 初值为 0 时会先回绕到 FFFFH。循环入口可先用 JCXZ。','JCXZ LOOPE LOOPNE DEC',{keywords:'循环 计数 次数'});
+add('flow','LOOPE','相等且次数未用完时循环','LOOPE 短标号','CX 先减 1。当 CX≠0 且进入本条时 ZF=1 才跳转。','读取已有的 ZF。不修改 FLAGS。','again: CMP AL, [SI]\nLEA SI, [SI+1]\nLOOPE again','只要仍匹配且 CX 未减到 0，就继续。LEA 保留比较得到的 ZF。','递增指针若用 INC，会覆盖 CMP 的 ZF。','LOOP LOOPNE JCXZ REPE',{aliases:['LOOPZ']});
+add('flow','LOOPNE','不等且次数未用完时循环','LOOPNE 短标号','CX 先减 1。当 CX≠0 且进入本条时 ZF=0 才跳转。','读取已有的 ZF。不修改 FLAGS。','again: SCASB\nLOOPNE again','AL 与当前字节不等且仍有次数时继续扫描。','ZF 应来自你的比较。CX=0 不代表最后一次一定没找到。','LOOP LOOPE JCXZ REPNE',{aliases:['LOOPNZ']});
+add('flow','JCXZ','CX 为零时跳转','JCXZ 短标号','直接检查 CX 是否为 0，不改变 CX。常放在循环体之前。',same,'JCXZ done\nagain: INC AX\nLOOP again\ndone: NOP','若初始 CX=0，循环体一次都不执行。','不用事先用 CMP 设置 ZF。','LOOP JECXZ JE',{keywords:'空循环 零次 CX为0'});
+for (const [name,title,flags,setup,result,related] of [
+  ['CLC','清进位标志','CF←0','STC','CF 由 1 变 0。','STC CMC ADC'],
+  ['STC','置进位标志','CF←1','CLC','CF 由 0 变 1。','CLC CMC ADC'],
+  ['CMC','翻转进位标志','CF←1−CF','STC','CF 由 1 变 0。','CLC STC SBB'],
+  ['CLD','串操作向高地址前进','DF←0','','后续串操作让所用索引递增。','STD MOVSB REP'],
+  ['STD','串操作向低地址前进','DF←1','','后续串操作让所用索引递减。','CLD MOVSB REP'],
+  ['CLI','禁止响应可屏蔽外部中断','IF←0','','可屏蔽的外部硬件中断暂不被响应。','STI INT IRET'],
+  ['STI','允许响应可屏蔽外部中断','IF←1','','正常情况下，可屏蔽外部中断在紧随指令执行后才可被响应。','CLI INT IRET']
+]) {
+  const bit=flags.slice(0,2);
+  add('flags',name,title,name,`直接改变 ${bit}。常用来${title.replace(/^串操作/,'让串操作')}。`,`${flags}，其余标志保持。`,
+    setup ? setup+'\n'+name : name,result,
+    bit==='IF'?'软件 INT 和不可屏蔽中断不受 IF 屏蔽。':bit==='DF'?'字节串步长为 1，字串步长为 2。逆向处理时指针应从末元素开始。':'检查后续指令有没有在使用前覆盖 CF。',
+    related,{keywords:`${bit} 标志位`});
+}
+add('flags','LAHF','读取五个低位状态标志','LAHF','把 SF、ZF、AF、PF、CF 分别写到 AH 的第 7、6、4、2、0 位。',same,'STC\nLAHF','AH 的位 0 为 1。','OF 不在被读到的五个标志里。会覆盖 AH。','SAHF PUSHF POPF');
+add('flags','SAHF','从 AH 写入五个标志','SAHF','把 AH 第 7、6、4、2、0 位写到 SF、ZF、AF、PF、CF。','只更新 SF、ZF、AF、PF、CF。','MOV AH, 1\nSAHF','CF=1，其余这四个标志被清零。','OF、DF 和 IF 不变。保存或恢复完整 8086 FLAGS 用 PUSHF/POPF。','LAHF POPF PUSHF');
+add('stack','PUSH','把一个字压入栈','PUSH r16 / m16 / 段寄存器','SP 先减 2，把字写入 SS:[SP]。可保存寄存器或传参。',same,'PUSH AX\nPUSH BX','栈顶是 BX 的旧值，其下一字是 AX 的旧值。','8086 不能 PUSH 立即数或 8 位寄存器。PUSH SP 在原始 8086 压入减 2 后的 SP。','POP PUSHF CALL',{keywords:'压栈 入栈 保存现场'});
+add('stack','POP','从栈顶弹出一个字','POP r16 / m16 / DS / ES / SS','从 SS:[SP] 取栈顶的字，完成出栈并推进栈顶。',same,'PUSH AX\nPOP  BX','BX 得到 AX 当时的值，栈深恢复。','常规出栈使 SP 加 2。POP SP 特殊，最终 SP 是弹出的值。多个寄存器要逆序恢复。','PUSH POPF RET',{keywords:'出栈 弹栈 恢复现场'});
+add('flags','PUSHF','把 FLAGS 压栈','PUSHF','SP 减 2，把 FLAGS 的 16 位映像压栈。',same,'PUSHF\nPOP AX','AX 得到压栈时的标志字。','如果后面还要恢复原标志，保存的字必须重新处于栈顶。','POPF LAHF PUSH');
+add('flags','POPF','从栈恢复 FLAGS','POPF','弹出栈顶的字，把可写的位恢复到 FLAGS。','从栈数据恢复 8086 状态和控制标志，保留位不作为普通可写位。','PUSHF\nCLC\nPOPF','CF 恢复到 PUSHF 时的值。','普通 POP AX 只取数据。这里是 POPF，会同时影响多个标志。','PUSHF SAHF POP');
+add('stack','CALL','调用子程序','CALL 标号 / r16 / 内存指针','保存下一条指令的返回地址，再跳到子程序。近调用压入 IP，远调用压入 CS 和 IP。',same,'CALL work\n; 返回后从这里继续','work 里的正确 RET 会回到 CALL 之后。','要让调用和返回的近/远类型一致。一般不应让流程直接落入子程序主体。','RET JMP PROC BP',{keywords:'函数 过程 子程序 调用 返回地址'});
+add('stack','RET','从子程序返回','RET / RET 字节数（近或远取决于过程与写法）','从栈恢复返回地址。带立即数形式在取出返回地址后额外丢弃指定字节的参数。',same,'work PROC NEAR\n  MOV AX, 1\n  RET\nwork ENDP','近返回弹出 IP，随后从调用者下一条继续。','RET 4 清理 4 字节，不是 4 个参数。调用者和子程序只能有一方负责清同一批参数。','CALL RETF IRET PROC',{aliases:['RETN'],keywords:'返回 清栈 子程序'});
+add('stack','RETF','显式远返回','RETF / RETF 字节数','依次从栈弹出返回 IP 和 CS，随后按可选的字节数清栈。',same,'RETF 4','弹出返回 IP 和 CS 后，再把 SP 增加 4。','远调用与远返回配套。普通近 CALL 只留下 IP。','CALL RET IRET');
+const stringOps = [
+  ['MOVS','串传送','ES:[DI] ← DS:[SI]','SI、DI','MOVSB','若 DS:[SI]=41H，则复制到 ES:[DI]。','MOV REP STOSB'],
+  ['STOS','保存累加器到串','ES:[DI] ← AL 或 AX','DI','STOSB','把 AL 保存到 ES:[DI]。','REP MOVSB LODSB'],
+  ['LODS','从串载入累加器','AL 或 AX ← DS:[SI]','SI','LODSB','把 DS:[SI] 的字节装进 AL。','STOSB MOVSB XLAT'],
+  ['CMPS','比较两个串的元素','比较 DS:[SI] − ES:[DI]，不写回差','SI、DI','CMPSB','两个单元相等时 ZF=1。','CMP REPE REPNE SCASB'],
+  ['SCAS','扫描串中的元素','比较 AL 或 AX − ES:[DI]，不写回差','DI','SCASB','当 AL 等于 ES:[DI] 的字节时 ZF=1。','CMP REPNE CMPSB STOSB']
+];
+for (const [base,title,formula,pointer,byteName,description,related] of stringOps) {
+  const wordName=base+'W';
+  const flags=base==='CMPS'||base==='SCAS'?status:same;
+  const tip='指针按 DF 自动调整。CLD 后前进，STD 后后退。目的串或扫描地址使用 ES:DI。';
+  add('strings',byteName,title+'（字节）',byteName,`${formula.replace('AL 或 AX','AL')}。处理结束后，${pointer} 按 DF 加 1 或减 1。`,
+    flags,'CLD\n'+byteName,description+` 执行后 ${pointer} 递增 1。`,tip,`${wordName} ${related}`,{keywords:`字符串 串操作 ${title} byte`});
+  add('strings',wordName,title+'（字）',wordName,`${formula.replace('AL 或 AX','AX')}。本条操作 16 位字，处理结束后 ${pointer} 按 DF 加 2 或减 2。`,
+    flags,'CLD\n'+wordName,`处理一个 16 位字，然后 ${pointer} 递增 2。`,tip,`${byteName} ${related}`,{keywords:`字符串 串操作 ${title} word`});
+  add('strings',base,title+'（指令族）',`${byteName} 或 ${wordName}，也可在 MASM 中给通用形式提供类型明确的操作数`,
+    `${formula}。B 表示处理一个字节，W 表示处理一个字。`,flags,'CLD\n'+byteName,description,tip,`${byteName} ${wordName} ${related}`);
+}
+add('strings','REP','按 CX 重复串指令','REP MOVSB / REP MOVSW / REP STOSB / …','执行前先检查 CX；每做一次串操作，CX 减 1，直到 CX=0。', '前缀不自行修改 FLAGS，具体串指令决定其他标志。','CLD\nMOV CX, 4\nREP MOVSB','将 DS:SI 的 4 个字节复制到 ES:DI。','CX 初值为 0 时不执行一次。开始前先设好段、指针和方向。','REPE REPNE MOVSB STOSB',{keywords:'重复 批量复制 串操作'});
+add('strings','REPE','相等时继续重复比较','REPE CMPSB/CMPSW 或 REPE SCASB/SCASW','CX 非零才起步。每次比较后 CX 减 1，若 CX=0 或比较得到 ZF=0，停止。','前缀不自行写标志；比较指令更新状态标志。','CLD\nMOV CX, 5\nREPE CMPSB','最多比较 5 对字节。出现不同则提前停止。','第一轮不要求先把 ZF 设为 1。若初始 CX=0，FLAGS 保持原值。','REP REPNE CMPSB SCASB',{aliases:['REPZ'],keywords:'重复 比较 相等 字符串'});
+add('strings','REPNE','不等时继续重复扫描或比较','REPNE SCASB/SCASW 或 REPNE CMPSB/CMPSW','CX 非零才起步。每次比较后 CX 减 1，若 CX=0 或比较得到 ZF=1，停止。','前缀不自行写标志；比较指令更新状态标志。','CLD\nMOV CX, 8\nREPNE SCASB','从 ES:DI 开始查找 AL，最多 8 次。命中后 DI 指向匹配项的下一个字节。','最后一次正好命中时，CX 也会为 0。有实际比较时结合 ZF 判断是否找到。','REP REPE SCASB CMPSB',{aliases:['REPNZ'],keywords:'扫描 查找 搜索 字符串 重复'});
+
+add('system','INT','调用指定的中断服务','INT n（n 是 8 位向量号）','压入 FLAGS、CS、返回 IP，从中断向量找到处理程序并跳入。DOS 系统服务常用 INT 21H。','入口清 IF、TF。服务返回时的标志含义看所调用服务。','INT 21H','DOS 根据 AH 中的功能号选择服务。','21H 是向量号；AH=09H 之类的是同一向量内部的功能号。','INT_21H INTO IRET',{keywords:'中断 软件中断'});
+add('system','INT 21H','DOS 系统服务入口','MOV AH, 功能号 → INT 21H','在 DOS 或兼容环境中调用操作系统。先设置 AH 和该功能需要的寄存器。','以具体 DOS 功能约定为准，不能一概认定 FLAGS 保持。','MOV DL, \'A\'\nMOV AH, 02H\nINT 21H','向标准输出写字符 A。','只看 INT 21H 这一行无法判断功能。连同 MOV AH,xx 或 MOV AX,xx 一起粘贴可以匹配常用功能。','DOS01 DOS02 DOS09 DOS0A DOS4C DISPMSG',{aliases:['INT21H','DOS'],keywords:'系统调用 功能号 DOS功能'});
+const dosServices = [
+  ['01','带回显地读入一个字符','无额外输入。返回 AL=字符。','MOV AH, 01H\nINT 21H','输入字符后，它通常也显示在标准输出上。','AL 是字符编码，读入数字字符后要转换才是数值。','输入字符 键盘 回显 读字符'],
+  ['02','写出一个字符','DL=要输出的字符编码。','MOV DL, \'A\'\nMOV AH, 02H\nINT 21H','显示 A。','字符参数放 DL，不是 AL 或 DX 指向的地址。','单字符输出 显示字符 打印字符'],
+  ['07','读取字符且不回显','返回 AL=字符，不检查 Ctrl+C / Ctrl+Break。','MOV AH, 07H\nINT 21H','输入字符但不显示它。','与 08H 的主要区别在于 Ctrl+C / Ctrl+Break 检查。','键盘 不回显'],
+  ['08','读取字符且不回显','返回 AL=字符，会检查 Ctrl+C / Ctrl+Break。','MOV AH, 08H\nINT 21H','输入字符但不显示它。','与 01H 的主要区别是无回显。','键盘 不回显'],
+  ['09','显示 $ 结尾字符串','DS:DX=以 $ 结束的字符串地址。','; 数据段定义 msg DB \'Hi\',13,10,\'$\'\nMOV DX, OFFSET msg\nMOV AH, 09H\nINT 21H','输出 Hi 和换行；结束符 $ 不显示。','结尾是 $，不能用 0 代替。DX 要传偏移，DS 要指向正确的数据段。','显示字符串 输出字符串 打印字符串 美元符'],
+  ['0A','缓冲输入一行','DS:DX 指向输入缓冲区。第 0 字节是容量，第 1 字节返回实收长度（不含回车），从第 2 字节开始存字符。','; 数据段定义 buf DB 6,0,6 DUP(?)\nMOV DX, OFFSET buf\nMOV AH, 0AH\nINT 21H','示例可接收最多 5 个输入字符，仍为结尾回车留一字节。','缓冲区不是普通的 $ 结尾字符串。输出前按实收长度处理。','输入字符串 缓冲输入 一行'],
+  ['4C','退出到 DOS','AL=退出码，0 常用于成功。','MOV AX, 4C00H\nINT 21H','结束程序，向 DOS 返回退出码 0。','这是运行时退出，源文件的 END 是汇编阶段的指令。','退出 程序结束 终止 返回操作系统']
+];
+for (const [code,title,meaning,example,result,tip,keywords] of dosServices) {
+  add('system','DOS'+code,title,`AH=${code}H，执行 INT 21H`,meaning,'按服务约定使用寄存器和返回状态。',example,result,tip,
+    'INT_21H DOS01 DOS02 DOS09 DOS4C .EXIT',{display:`AH=${code}H`,aliases:[`AH=${code}H`,`AH ${code}H`,`INT 21H/${code}H`],keywords:`DOS INT21H ${keywords}`,extra:['07','08','0A'].includes(code)?'补充 DOS 功能':''});
+}
+add('system','INTO','溢出时调用中断 4','INTO','如果 OF=1，进入 4 号中断处理。OF=0 则继续执行下一条。','读取 OF。触发中断后按 INT 的规则处理标志。','ADD AL, 1\nINTO','AL 原为 7FH 时会触发溢出中断。','','INT IRET JO',{extra:'8086 补充'});
+add('system','IRET','从中断服务返回','IRET','依次从栈弹出 IP、CS 和 FLAGS，回到被中断或调用的位置。','恢复栈中 FLAGS。','handler:\n  ; 完成处理并恢复寄存器\n  IRET','使用中断入口保存的现场返回。','普通 RET 不会恢复 FLAGS。','INT RET POPF',{extra:'8086 补充'});
+add('system','IN','从 I/O 端口读入','IN AL/AX, imm8 或 DX','从独立的 I/O 端口空间读取字节到 AL，或读取字到 AX。',same,'MOV DX, 03F8H\nIN AL, DX','读端口 03F8H 的一个字节。','立即端口号只能是 0～255，其他端口号放 DX。读取什么由设备定义。','OUT MOV',{page:'03',keywords:'端口 输入 读端口'});
+add('system','OUT','向 I/O 端口写出','OUT imm8 或 DX, AL/AX','把 AL 中的字节或 AX 中的字送往独立 I/O 空间。',same,'OUT 70H, AL','把 AL 的值写到端口 70H。','端口次序在前，数据只能来自 AL 或 AX。','IN MOV',{page:'03',keywords:'端口 输出 写端口'});
+add('system','HLT','暂停处理器执行','HLT','让处理器暂停指令执行，等待能唤醒它的中断或复位。',same,'HLT','处理器进入等待。','HLT 不会把应用程序控制权正式交还 DOS。','INT CLI STI',{extra:'8086 补充'});
+add('system','WAIT','等协处理器准备好','WAIT','原始 8086 等待 TEST 引脚变低，常用来和外部协处理器同步。',same,'WAIT','等待条件满足后继续。','','NOP ESC',{aliases:['FWAIT'],extra:'8086 补充'});
+add('system','ESC','把操作编码交给协处理器','ESC 操作码, 操作数（编码类别）','8086 留给协处理器使用的一组操作码。配 8087 时通常由具体浮点助记符生成这些编码。',same,'; 例：8087 的 FLD 可生成 ESC 类编码','8087 监听相关编码并完成浮点操作。','具体书写取决于汇编器是否接受原始 ESC 记法。','WAIT',{extra:'8086 补充'});
+add('system','LOCK','锁定下一条支持的内存操作','LOCK ADD 内存, 寄存器（示例）','指令前缀。用于让特定读–改–写内存操作以不可分割的方式完成。','由被修饰的指令决定。','LOCK ADD WORD PTR [BX], 1','对内存中的字做带锁的加一。','通常要用支持锁定的内存目的操作数。','XCHG ADD',{extra:'8086 补充'});
+
+const assembly = '汇编时处理，无运行时标志位。';
+function directive(name,title,syntax,meaning,example,result,tip,related,options={}) {
+  add('masm',name,title,syntax,meaning,assembly,example,result,tip,related,options);
+}
+for (const [name,bytes,type,example,result] of [
+  ['DB',1,'字节',"msg DB 'Hi',0",'依次分配 48H、69H、00H 三个字节。'],
+  ['DW',2,'字','n DW 1234H','低地址存 34H，高地址存 12H。'],
+  ['DD',4,'双字','n DD 12345678H','小端顺序是 78H、56H、34H、12H。'],
+  ['DF',6,'六字节量','p DF ?','保留 6 字节。'],
+  ['DQ',8,'四字','n DQ 0','保留并初始化 8 字节。'],
+  ['DT',10,'十字节量','n DT ?','保留 10 字节。']
+]) {
+  directive(name==='DF'?'DF_DEFINE':name,'定义'+type,`变量名 ${name} 初值表`,`每个数据项占 ${bytes} 字节，定义时可给定初值。`,example,result,
+    name==='DB'?'这里按照字节列元素；文本终止符需按使用它的函数选择。':'多字节整数采用小端排列；内存中相邻元素相差其字节宽度。',
+    'DB DW DD DF_DEFINE DQ DT DUP TYPE SIZEOF',{...(name==='DF'?{display:'DF',aliases:['DF 伪指令','FWORD 定义']}:{}),keywords:`数据定义 变量 ${type} 小端`});
+}
+directive('DUP','重复生成初值','次数 DUP(初值序列)','在数据定义中重复括号里的初值，可以嵌套。','arr DW 3 DUP(1,2)','生成 6 个字：1、2、1、2、1、2。','括号里有多个元素时，总元素数不是单看外面的次数。','DB DW LENGTHOF SIZEOF');
+directive('EQU','给常量或文本命名','名称 EQU 常量或 <文本>','定义汇编阶段使用的符号等价项。','COUNT EQU 10\nMOV CX, COUNT','生成将立即数 10 送入 CX 的指令。','EQU 不给常量分配运行时存储；数值 EQU 和允许重新赋值的 = 有别。','EQUALS DB OFFSET',{keywords:'常量 等价 文本宏'});
+directive('EQUALS','给汇编期数值符号赋值','名称 = 数值表达式','定义汇编期数值，后面可重新赋值。','n = 2\nn = n+1\nMOV CX, n','汇编到 MOV 时，n 的值为 3。','不是运行时 MOV。','EQU REPEAT',{display:'=',aliases:['='],keywords:'汇编时赋值'});
+directive('OFFSET','取符号的偏移地址','OFFSET 变量名或标号','在汇编/连接时取得符号在其段内的偏移。','MOV DX, OFFSET msg','DX 装入 msg 的偏移，供 DS:DX 使用。','OFFSET 不读取变量内容。运行时带寄存器组合的有效地址可用 LEA。','LEA SEG MOV',{keywords:'取地址 变量地址 偏移'});
+directive('SEG','取符号的段值','SEG 变量名或标号','取得符号所在的段或相关组的地址值。','MOV AX, SEG msg\nMOV DS, AX','将 msg 所在段装入 DS。','段值不是物理地址。段寄存器不能由立即数直接装入。','OFFSET ASSUME DS');
+directive('CURRENT','当前汇编位置','$ 或 $ - 标号','MASM 中 $ 表示当前位置计数器的值。可与同段标号相减算已有内容的字节长度。','arr DB 1,2,3\ncount EQU $-arr','count=3。','放在引号里的 $ 是字符串中的字符。','OFFSET ORG SIZEOF',{display:'$',aliases:['$'],keywords:'当前位置 当前位置计数器'});
+directive('TYPE','取单个元素的大小','TYPE 变量名','查询变量的单项字节数，例如 DW 数组单项为 2 字节。','arr DW 7,8,9\nMOV AX, TYPE arr','AX=2。','整组元素的字节数查 SIZEOF。','LENGTHOF SIZEOF PTR');
+directive('LENGTHOF','取整个变量的元素数','LENGTHOF 变量名','统计定义中的数据项数。','arr DW 7,8,9\nMOV AX, LENGTHOF arr','AX=3。','无论每项占几个字节，这里统计的是元素。','TYPE SIZEOF LENGTH',{keywords:'数组长度 元素数 长度'});
+directive('SIZEOF','取整个变量的字节数','SIZEOF 变量名','对普通数组，总字节数等于元素个数乘单项字节数。','arr DW 7,8,9\nMOV AX, SIZEOF arr','AX=6。','别把字节数当元素数。','TYPE LENGTHOF SIZE',{keywords:'数组大小 占用字节 字节数'});
+directive('LENGTH','旧式长度操作符','LENGTH 变量名','传统 MASM 写法。对单行用 DUP 开头的定义，常返回第一个 DUP 的重复次数；否则常为 1。','arr DW 3 DUP(0)\nMOV AX, LENGTH arr','AX=3。','题目问整个变量的元素数时优先认 LENGTHOF，复杂初值的两者结果可不同。','LENGTHOF SIZE TYPE',{extra:'传统 MASM'});
+directive('SIZE','旧式大小操作符','SIZE 变量名','传统 MASM 写法：SIZE 通常等于 LENGTH×TYPE。','arr DW 3 DUP(0)\nMOV AX, SIZE arr','AX=6。','与 SIZEOF 对复杂数据定义的结果可能不同。','SIZEOF LENGTH TYPE',{extra:'传统 MASM'});
+directive('PTR','指定操作数解释类型','类型 PTR 表达式','告诉汇编器把同一个地址按指定类型使用。','MOV BYTE PTR [BX], 1','只给 DS:[BX] 处的一个字节写入 01H。','PTR 不分配存储，也不会把原变量永久改声明。可用 BYTE/WORD/DWORD PTR。','TYPE MOV SHORT',{keywords:'类型指定 强制类型 字节 字'});
+directive('SHORT','指定短跳转距离','JMP SHORT 标号','告诉汇编器选择短相对转移，8086 的短位移是 8 位有符号数。','JMP SHORT done','汇编器生成短跳形式，目标必须在范围内。','从跳转指令之后的位置算偏移。','JMP PTR Jcc');
+directive('THIS','指定当前位置的类型','THIS 类型','产生一个带指定类型、表示当前汇编位置的操作数，可给同一位置起不同类型的名字。','first EQU THIS BYTE\nwide DW 1234H','first 和 wide 对应相同地址。','不会为 first 另外分配字节。','PTR LABEL TYPE');
+directive('LABEL','给当前位置命名并指定类型','名称 LABEL 类型','用指定类型绑定到当前汇编位置，不分配数据。','byteView LABEL BYTE\nwordView DW 1234H','byteView 和 wordView 起于同一地址。','','THIS PTR TYPE');
+directive('ORG','设置汇编位置','ORG 偏移表达式','改变当前位置计数器，影响接下来的标签与数据偏移。','ORG 100H\nstart: NOP','start 的偏移为 0100H。','不会在程序运行时修改 IP。','CURRENT ALIGN EVEN',{keywords:'定位 起始偏移'});
+directive('ALIGN','对齐到指定边界','ALIGN n','向前对齐布局，让接下来的地址相对段起点满足 n 字节边界约束。','DB 11H\nALIGN 2\nval DW 1234H','若首字节放在偏移 0，val 起于偏移 2。','对齐的填充内容由当前位置与段属性等决定。','EVEN ORG');
+directive('EVEN','对齐到偶地址边界','EVEN','令后续数据或指令从偶数偏移开始，效果相当于 ALIGN 2。','DB 1\nEVEN\nval DW 2','若第一个 DB 在偏移 0，val 在偏移 2。','','ALIGN ORG');
+for (const [name,title,syntax,meaning,example,result,tip,related] of [
+  ['.MODEL','选择 16 位程序的存储模型','.MODEL 模型[, 语言类型]','定义默认的段、过程近远属性和数据组织。课内 DOS 示例常用 SMALL。','.MODEL SMALL','通常一个主要代码段和一个数据组。','应放在简化段定义之前。','.STACK .DATA .CODE'],
+  ['.STACK','声明程序的堆栈段','.STACK [字节数]','在简化段写法中指定栈空间。','.STACK 100H','给栈保留 256 字节。','省略大小时，课内 MASM 简化段模型使用默认 1KB。','SP SS PUSH'],
+  ['.DATA','开始初始化数据段','.DATA','将随后的初始化数据定义放入数据段。','.DATA\narr DW 1,2,3','arr 是数据段中的字数组。','在 DOS EXE 中访问 .DATA 前需要正确初始化 DS。','.CODE .STARTUP DB'],
+  ['.DATA?','开始未初始化数据段','.DATA?','将随后的未初始化数据定义放入数据段。','.DATA?\nbuf DB 10 DUP(?)','buf 预留 10 字节。','在明确写入之前不要依赖缓冲区内容。','.DATA DUP DB'],
+  ['.CODE','开始代码段','.CODE','将随后的代码语句放入代码段。','.CODE\nstart: NOP','start 指向代码段里的 NOP。','定义代码段与指定程序入口是两回事。','.STARTUP END SEGMENT'],
+  ['.STARTUP','生成启动代码','.STARTUP','在课内 MASM 的 DOS 简化段程序中标识入口，并生成初始化所需代码。','.CODE\n.STARTUP\nMOV AX, 1','通常会将 DS 设置为正确的数据组地址。','未使用 .STARTUP 时，可显式设置 DS 并在 END 中指定入口。','.MODEL .CODE .EXIT @DATA'],
+  ['.EXIT','生成退出程序的代码','.EXIT [退出码]','生成返回 DOS 的指令，使用 INT 21H 的 4CH 功能。','.EXIT 0','返回 DOS，退出码为 0。','END 结束源文件；.EXIT 生成运行时退出。','END DOS4C INT_21H'],
+  ['END','结束汇编源模块','END [入口标号]','标记源模块结束。需要时给出程序入口。','END start','以 start 标号作为显式入口。','它不生成退出 DOS 的指令。','.EXIT .STARTUP ENDS'],
+  ['@DATA','取得默认数据组地址','MOV AX, @DATA','简化段写法下的 MASM 预定义符号，可用于初始化 DS。','MOV AX, @DATA\nMOV DS, AX','DS 指向默认数据组。','不能直接写 MOV DS, @DATA。','.DATA .STARTUP DS SEG'],
+  ['SEGMENT','定义逻辑段','段名 SEGMENT [属性]','开始一个显式段定义，与同名 ENDS 配对。','dseg SEGMENT\n  n DW 0\ndseg ENDS','n 定义在 dseg 中。','CPU 的段寄存器要用适当的运行时方式装入。','ENDS ASSUME .DATA .CODE'],
+  ['ENDS','结束逻辑段','段名 ENDS','结束一个显式 SEGMENT 定义。','dseg SEGMENT\n  n DW 0\ndseg ENDS','dseg 定义到此为止。','用于段的 ENDS 与文件结束 END、过程结束 ENDP 要区分。','SEGMENT END ENDP'],
+  ['ASSUME','告知汇编器段寄存器对应的段','ASSUME DS:数据段, CS:代码段, …','供汇编器选择段或检查引用。声明本身不会修改段寄存器。','ASSUME DS:dseg\nMOV AX, dseg\nMOV DS, AX','后两条真正初始化 DS。','单写 ASSUME 不会让 CPU 装载 DS。','SEGMENT DS @DATA'],
+  ['PROC','声明子程序','过程名 PROC [NEAR/FAR]','标注一段过程代码，并让汇编器知道调用的类型和边界。','work PROC NEAR\n  RET\nwork ENDP','定义一个可用 CALL 调用的近过程。','PROC 无法代替 CALL 或 RET。','ENDP CALL RET BP'],
+  ['ENDP','结束过程定义','过程名 ENDP','标记与 PROC 配对的定义末尾。','work PROC\n  RET\nwork ENDP','结束 work 的定义。','单靠 ENDP 不会在执行时返回。','PROC RET END'],
+  ['INCLUDE','在汇编时包含源文件','INCLUDE 文件名','把指定文本文件的内容读入当前源模块。课内的 IO.INC 可声明库接口。','INCLUDE IO.INC','汇编器读取 IO.INC 中的声明。','INCLUDE 与告知连接器选用库的 INCLUDELIB 用途不同。','INCLUDELIB EXTERN DISPMSG'],
+  ['INCLUDELIB','声明连接时使用的库','INCLUDELIB 库文件名','让连接阶段搜索指定库以解析调用等外部引用。','INCLUDELIB IO.LIB','连接器可从库中取需要的目标模块。','仍要确保符号声明与库提供的类型相符。','INCLUDE EXTERN PUBLIC'],
+  ['PUBLIC','向其他模块公开符号','PUBLIC 名称[, 名称…]','将本模块定义的符号导出，供相互连接的模块引用。','PUBLIC work','其他模块能通过外部声明引用 work。','PUBLIC 只是公开既有符号，本模块仍须定义它。','EXTERN PROC INCLUDELIB'],
+  ['EXTERN','声明符号在别的模块','EXTERN 名称:类型','让汇编器接受外部定义的标号或变量，交由连接器解析。','EXTERN work:NEAR\nCALL work','如果另一目标模块导出了 work，就会在连接时绑定。','外部过程的近远属性、变量的宽度要与定义一致。','PUBLIC EXTRN INCLUDELIB'],
+  ['EXTRN','旧写法的外部符号声明','EXTRN 名称:类型','与 EXTERN 同用途的传统写法。','EXTRN work:NEAR','声明一个外部近过程。','','EXTERN PUBLIC'],
+  ['MACRO','开始定义宏','宏名 MACRO [形参表]','定义一块由汇编器在调用处展开的源代码。','clearreg MACRO reg\n  XOR reg, reg\nENDM\nclearreg AX','调用位置展开为 XOR AX, AX。','形参是文本替换的参数，展开的代码仍须合法。宏使用多次可能扩大目标代码。','ENDM LOCAL EXITM PROC'],
+  ['ENDM','结束宏或重复汇编块','ENDM','结束 MACRO、REPEAT、FOR 或 FORC 的主体。','REPEAT 2\n  NOP\nENDM','汇编生成两条 NOP。','条件汇编块由 ENDIF 收尾。','MACRO REPEAT ENDIF'],
+  ['LOCAL','声明宏内局部标号','LOCAL 标号[, 标号…]','宏每次展开为局部标号生成独立名称，避免多次使用时重复定义。','absreg MACRO reg\n  LOCAL done\n  CMP reg, 0\n  JGE done\n  NEG reg\ndone:\nENDM','每次调用的 done 都独立。','宏内 LOCAL 放在宏体指令之前；PROC 中的 LOCAL 有不同用途。','MACRO ENDM PROC'],
+  ['PURGE','取消已定义的宏','PURGE 宏名[, 宏名…]','从汇编器的宏表中去掉该宏的当前定义。','PURGE clearreg','此后不能再用该定义展开 clearreg。','之前已经展开的代码保留。','MACRO EXITM'],
+  ['EXITM','提前结束当前宏展开','EXITM','汇编到这里时结束当前宏调用的展开。','IFB <arg>\n  EXITM\nENDIF','如果参数为空，则不展开后面的宏体。','它不生成运行时退出操作。','MACRO IFB .EXIT'],
+  ['REPEAT','在汇编时展开固定次数','REPEAT 次数 … ENDM','把重复体展开指定次数。','REPEAT 3\n  NOP\nENDM','生成 3 条 NOP。','运行时计数循环用 LOOP 等指令。','FOR FORC ENDM LOOP'],
+  ['FOR','为实参列表逐项展开','FOR 形参, <实参列表> … ENDM','按列表项依次代入形参并展开主体。','FOR reg, <AX,BX,CX>\n  PUSH reg\nENDM','按 AX、BX、CX 的次序生成 3 条 PUSH。','','FORC REPEAT ENDM'],
+  ['FORC','对字符串逐字符展开','FORC 形参, 字符串 … ENDM','按字符串的每个字符展开一次重复体。','FORC reg, dcba\n  POP &reg&X\nENDM','依次生成 POP DX、POP CX、POP BX、POP AX。','','FOR REPEAT ENDM'],
+  ['ELSE','指定条件汇编的另一分支','ELSE','当前面的 IF 条件不成立时，汇编这个分支。','IF 0\n  DB 1\nELSE\n  DB 2\nENDIF','只生成 DB 2。','','IF ENDIF'],
+  ['ENDIF','结束条件汇编','ENDIF','结束与之配对的 IF 条件块。','IF 1\n  NOP\nENDIF','生成一条 NOP。','','IF ELSE ENDM']
+]) {
+  const page = name.startsWith('.') || ['@DATA','ASSUME','SEGMENT','ENDS','END'].includes(name) ? '01' : '05';
+  directive(name,title,syntax,meaning,example,result,tip,related,{page});
+}
+for (const [name,title,operand,yes] of [
+  ['IF','表达式非零时汇编','1',true],['IFE','表达式为零时汇编','0',true],
+  ['IFDEF','符号已定义时汇编','isDebug',false],['IFNDEF','符号未定义时汇编','notDefined',true],
+  ['IFB','文本为空时汇编','<>',true],['IFNB','文本非空时汇编','<x>',true],
+  ['IFIDN','两段文本相同时汇编','<Ab>,<Ab>',true],['IFIDNI','忽略大小写比较文本相同时汇编','<Ab>,<aB>',true],
+  ['IFDIF','两段文本不同时汇编','<Ab>,<aB>',true],['IFDIFI','忽略大小写比较文本不同时汇编','<Ab>,<Cd>',true]
+]) {
+  directive(name,title,name+' 条件 … [ELSE …] ENDIF',title+'其后直至 ELSE 或 ENDIF 的分支。',
+    name+' '+operand+'\n  DB 1\nENDIF',yes?'示例条件成立，汇编生成 DB 1。':'如果此前已定义 isDebug，则汇编生成 DB 1。',
+    '条件在汇编时判断。运行时分支可用 CMP 加 Jcc。','ELSE ENDIF MACRO Jcc',{page:'05',keywords:'条件汇编 条件编译'});
+}
+directive('AMPERSAND','在宏中连接替换文本','&形参&','当形参紧挨着其他字符时，用 & 明确文本替换边界。','FORC reg, dc\n  POP &reg&X\nENDM','生成 POP DX 和 POP CX。','引号内插入宏参数时也可用它明确替换位置。','MACRO FORC',{page:'05',display:'&',aliases:['&'],keywords:'宏替换 拼接'});
+directive('PERCENT','在宏展开时求表达式的值','%表达式','在需要时把表达式求值并作为文本传给宏。','showval %(2+3)','若 showval 接收文本参数，就会接到求值后的 5。','与在源程序中直接传递字符串 2+3 的结果可能不同。','MACRO AMPERSAND',{page:'05',display:'%',aliases:['%'],keywords:'求值 宏'});
+directive('ANGLE','把多字符或含逗号的内容作为文本参数','<文本>','用尖括号划定文本或宏实参的范围。','listarg <1,2>','若 listarg 接一个宏参数，内部逗号保留在这个参数里。','','MACRO IFB AMPERSAND',{page:'05',display:'<>',aliases:['<>'],keywords:'尖括号 宏参数'});
+directive('ESCAPE','转义宏文本中的字符','!字符','在 MASM 的文本实参或文本字面量中，让紧随其后的字符按普通字符处理。','t TEXTEQU <a!,b>','t 的展开包含一个普通逗号：a,b。','','ANGLE MACRO',{page:'05',display:'!',aliases:['!'],keywords:'转义 宏参数'});
+directive('TEXTEQU','定义文本等价符','名称 TEXTEQU <文本>','为汇编时的文本取名字。','t TEXTEQU <AX>\nINC t','展开为 INC AX。','','EQU MACRO',{page:'05',extra:'MASM 补充'});
+for (const [name,title,comparison,example] of [
+  ['EQ','等于','相等','5 EQ 5'],['NE','不等于','不相等','5 NE 4'],
+  ['LT','小于','左值较小','4 LT 5'],['LE','小于等于','左值不大于右值','4 LE 4'],
+  ['GT','大于','左值较大','5 GT 4'],['GE','大于等于','左值不小于右值','5 GE 5']
+]) {
+  directive(name,title+'（汇编表达式）',`左值 ${name} 右值`,`比较两个汇编期表达式，在${comparison}时结果为真。`,
+    'IF '+example+'\n  DB 1\nENDIF','条件成立，汇编生成 DB 1。','作为汇编阶段的条件使用。CPU 运行时的比较通常用 CMP。','IF CMP Jcc',{page:'05'});
+}
+
+categories.push(['concepts','寄存器、寻址与题型','学']);
+function concept(name,title,syntax,meaning,flags,example,result,tip,related,options={}) {
+  add('concepts',name,title,syntax,meaning,flags,example,result,tip,related,options);
+}
+for (const [name,title,meaning,example,result,related] of [
+  ['CF','进位或借位标志','加法有最高位进位，或减法产生借位时，CF=1。多字运算可把它接到高字。','MOV AL, 0FFH\nADD AL, 1','AL=0，CF=1，OF=0。','OF ADC SBB JB CLC'],
+  ['OF','有符号溢出标志','有符号精确结果超出操作数位宽范围时，OF=1。','MOV AL, 7FH\nADD AL, 1','AL=80H，OF=1，CF=0。','CF ADD JO'],
+  ['ZF','零标志','最后一条更新 ZF 的指令得到零结果时，ZF=1。','CMP AX, AX','差为零，ZF=1。','CMP JE JNE TEST'],
+  ['SF','符号标志','等于结果的最高位。对 8 位结果看位 7，对 16 位结果看位 15。','TEST AX, AX','AX=8000H 时 SF=1。','OF JS JL'],
+  ['AF','辅助进位或借位标志','表示低四位向高位的进位或借位，BCD 调整会用到它。','MOV AL, 0FH\nADD AL, 1','AL=10H，AF=1。','CF DAA DAS'],
+  ['PF','奇偶标志','只数结果低 8 位中 1 的个数；偶数个时 PF=1。','TEST AX, AX','AX=0103H 时低字节有两个 1，PF=1。','JP JNP TEST'],
+  ['DF','方向标志','控制串指令索引的更新方向。DF=0 递增，DF=1 递减。','CLD\nMOVSB','SI、DI 各加 1。','CLD STD MOVSB'],
+  ['IF','外部可屏蔽中断允许标志','IF=1 时允许可屏蔽外部中断；IF=0 时屏蔽。','CLI','IF=0。','CLI STI INT'],
+  ['TF','单步陷阱标志','TF=1 可使处理器触发单步调试陷阱。','PUSHF\nPOP AX','可检查 AX 位 8 所表示的 TF。','PUSHF POPF IRET']
+]) {
+  concept(name==='IF'?'IF_FLAG':name,title,name,meaning,'各指令会按自己的规则写入或保留该位。',example,result,
+    name==='PF'?'低字节全零有 0 个 1，所以 PF=1。':name==='CF'||name==='OF'?'同一次运算的 CF 和 OF 可能不同。':'查具体指令以确定它是否更新此标志。',
+    related,{page:['DF','IF','TF'].includes(name)?'01':'03',...(name==='IF'?{display:'IF',aliases:['IF 标志','IF标志','中断允许标志']}:{})});
+}
+for (const [name,title,meaning,example,result,related] of [
+ ['AX','累加器','可拆为 AH（高字节）和 AL（低字节），乘除法等指令会隐含使用它。','MOV AX,1234H','AH=12H，AL=34H。','AH AL MUL DIV'],
+ ['BX','基址寄存器','可参与 8086 内存寻址，常用于表基址；可拆 BH、BL。','MOV AL,[BX]','读取 DS:BX 的字节。','EA BP XLAT'],
+ ['CX','计数寄存器','16 位 LOOP 和 REP 使用 CX；可变计数移位使用 CL。','MOV CX,3\nLOOP again','CX 先减到 2，再根据非零跳转。','LOOP CL REP'],
+ ['DX','数据寄存器','用于 I/O 端口地址、16 位乘除法的高半结果或操作数，也可作为 DOS 偏移参数。','MOV AX, -7\nCWD','DX=FFFFH。','CWD DIV IN INT_21H'],
+ ['SP','栈指针','与 SS 组成栈顶地址。16 位普通 PUSH 先减 2，再写内存。','PUSH AX','若 SP 原为 0100H，则新 SP=00FEH。','SS PUSH POP BP'],
+ ['BP','基址指针','通过 BP 寻址时默认段为 SS，适合访问栈上的参数。','PUSH BP\nMOV BP,SP\nMOV AX,[BP+4]','近调用的常见栈帧中，读取最近压入的一个字参数。','SP STACK_FRAME CALL'],
+ ['SI','源索引','可参与有效地址计算。串操作中常指向 DS 中的源元素。','LODSB','把 DS:[SI] 的值送 AL，再按方向更新 SI。','DI DS LODSB'],
+ ['DI','目的索引','普通寻址可用它参与有效地址。串操作目的索引使用 ES:DI。','STOSW','把 AX 存到 ES:[DI]，随后调整 DI。','SI ES STOSW'],
+ ['DS','数据段寄存器','一般数据访问默认用 DS；它还常与 SI 组成源串地址。','MOV AX,@DATA\nMOV DS,AX','初始化 DS。','SEG ASSUME EA'],
+ ['ES','附加段寄存器','串操作目的通常是 ES:DI。程序需要自行保证 ES 指向目标段。','PUSH DS\nPOP ES','使 ES 与 DS 指向同一段。','LES DS DI MOVSB'],
+ ['SS','堆栈段寄存器','隐含栈操作使用 SS:SP，含 BP 的内存地址通常也默认 SS。','PUSH AX','写入 SS 段中的栈顶。','SP BP PUSH'],
+ ['CS','代码段寄存器','CS:IP 指定处理器的取指位置。远转移、远调用等改变 CS。','JMP FAR PTR target','装入目标的 CS 和 IP。','IP JMP CALL'],
+ ['IP','指令指针','配合 CS 表示指令偏移。由执行流程、跳转等更新。','JMP done','IP 改到目标标号的偏移。','CS JMP RET']
+]) {
+  concept(name,title,name,meaning,'寄存器本身没有固定的标志影响；看写入它的具体指令。',example,result,
+    ['AX','BX','CX','DX'].includes(name)?'访问 8 位高半或低半只会改变对应一半。':'查看具体指令的默认段和隐含寄存器。',
+    related,{page:'01',keywords:'寄存器'});
+}
+for (const [name,base,side] of [['AL','AX','低'],['AH','AX','高'],['BL','BX','低'],['BH','BX','高'],['CL','CX','低'],['CH','CX','高'],['DL','DX','低'],['DH','DX','高']]) {
+  const use = ({AL:'。常用于字节累加和字节串操作',AH:'。DOS INT 21H 用它选择功能',CL:'。8086 多位移位用它给计数',DL:'。DOS 字符输出使用它传字符'})[name]||'';
+  concept(name,base+' 的'+side+'字节',name,`可单独访问 ${base} 的${side} 8 位${use}。`,'影响由具体指令决定。',
+    `MOV ${base},1234H`,`${name}=${side==='低'?'34':'12'}H。`,'这只是同一个 16 位寄存器的一部分。',base+' MOV',{page:'01',keywords:'寄存器'});
+}
+for (const [name,title,syntax,meaning,example,result,pitfall,related,options] of [
+  ['FLAGS','标志寄存器','CF OF SF ZF AF PF / DF IF TF','状态标志描述运算结果，控制标志影响处理器或串操作。','ADD AL, 1','AL=FFH 时，结果为 00H，CF=1、ZF=1。','下一条分支读的是当前标志，检查期间是否有指令覆盖它。','CF OF ZF SF AF PF DF IF_FLAG TF',{page:'01',keywords:'状态标志 控制标志'}],
+  ['EA','8086 数据寻址','[BX/BP + SI/DI + 位移]（允许省略各项）','内存偏移可由位移、BX/BP 之一和 SI/DI 之一相加。含 BP 默认 SS，其余一般 DS。','MOV AX,[BP+SI+4]','从 SS:(BP+SI+4) 读取一个字。','不能写 [AX]、[SP]、[BX+BP]、[SI+DI] 或比例索引。','PHYSICAL BP PTR LEA MOV',{page:'02',aliases:['寻址方式','有效地址','内存寻址'],keywords:'立即数 寄存器间接 基址变址 直接寻址 默认段'}],
+  ['PHYSICAL','逻辑地址与物理地址','物理地址 = 段值 × 10H + 偏移','原始 8086 用 16 位段值左移 4 位加上偏移，取 20 位地址。','1234H:0010H','物理地址为 12350H。','不同的逻辑地址可以指向同一物理位置。','EA CS DS SS',{page:'01',aliases:['物理地址','逻辑地址'],keywords:'段地址 物理地址计算 实模式'}],
+  ['ENDIAN','小端字节顺序','低地址放最低有效字节','读写多字节整数时，8086 以小端表示。','val DW 1234H','val 处为 34H，val+1 处为 12H。','只改变在内存中观察到的顺序；AX 的数值照常写成 1234H。','DW DD PTR',{page:'02',aliases:['小端','小端序'],keywords:'高字节 低字节'}],
+  ['RADIX','MASM 数值进制','十六进制 H / 二进制 B / 十进制 D','无后缀默认是十进制（默认基数未改时）。十六进制字面量开头是 A～F 时要加前导 0。','MOV AL, 0FFH\nAND AL, 11110000B','AL=F0H。','FFH 可能被当成符号。题里 C0H 应写 0C0H。','DB TWOS ASCII',{page:'02',aliases:['进制','十六进制','二进制']}],
+  ['TWOS','补码及有符号范围','n 位有符号范围 −2ⁿ⁻¹ ～ 2ⁿ⁻¹−1','同一位模式可按有符号或无符号解释。一个数的相反数可通过按位取反加 1 得到。','MOV AL,0FFH\nCBW','FFH 作为有符号是 −1，扩展后 AX=FFFFH。','机器没有替你给 ADD/SUB 选符号；检查 CF 或 OF，并选好跳转助记符。','CBW NEG CF OF Jcc',{page:'02',aliases:['补码','有符号范围'],keywords:'原码 反码 无符号 负数'}],
+  ['ASCII','字符编码及数字转换',"'0'=30H / 'A'=41H / 'a'=61H",'输入得到的是字符编码。要把数字字符转成数值，可减去字符 0 的编码。','MOV AL, \'7\'\nSUB AL, \'0\'','AL=07H（数值 7）。','先判断输入是否在 0～9 范围内。','DOS01 DOS02 SUB BCD',{page:'02',keywords:'字符 转数字 大小写'}],
+  ['BCD','十进制数的 BCD 编码','压缩 BCD：一个半字节放一个十进制位','压缩 BCD 一字节存两个十进制位。非压缩 BCD 通常用一个字节放一位。','MOV AL,25H\nADD AL,37H\nDAA','调整后 AL=62H，表示十进制数 62。','十进制 62 的普通二进制整数是 3EH；BCD 的 62H 是另一种编码。','DAA DAS AAA AAS AAM AAD',{page:'02',keywords:'压缩BCD 非压缩BCD 十进制'}],
+  ['STACK_FRAME','8086 近调用的栈传参','PUSH BP → MOV BP,SP','典型近调用下，[BP] 为旧 BP，[BP+2] 为返回 IP，[BP+4] 为最近压入的字参数。','PUSH AX\nCALL work\n; work 内保存 BP 后读 [BP+4]','在无额外栈操作的前提下，可读取 AX 压入的参数。','远调用还保存 CS，同类参数位置会往后移 2 字节。最后清理栈。','BP SP CALL RET PUSH POP',{page:'05',aliases:['栈帧','栈传参','堆栈传参'],keywords:'子程序 参数 局部变量 保存现场'}],
+  ['ASSEMBLE','从源文件到可执行文件','ASM → 汇编 → OBJ → 连接 → EXE','编辑源码后，汇编器产生目标文件，连接器合并目标模块和库，调试器可单步查看。','ML /c program.asm\nLINK program.obj','在课内 DOS 工具链中可以分别执行汇编和连接。','LST 是汇编列表。工具的命令行参数取决于 MASM/LINK 版本。','INCLUDE EXTERN PUBLIC END',{page:'01',aliases:['开发过程','汇编连接','OBJ','EXE','LST'],keywords:'编译 调试 单步 MASM'}],
+  ['ARRAY','用偏移访问数组元素','元素地址 = 首地址 + 下标 × 元素宽度','8086 的有效地址不自动把下标乘以数据类型宽度。DW 数组的后一个元素偏移加 2。','XOR SI, SI\nMOV AX, arr[SI]\nADD SI, 2','处理第一个字以后，SI 指向第二个字。','LENGTHOF 给元素数，SIZEOF 给字节数。','EA LENGTHOF SIZEOF LOOP',{page:'04',aliases:['数组遍历','数组寻址'],keywords:'遍历 数组 下标 元素'}],
+  ['MULTIWORD','用 16 位指令实现多字运算','低字 ADD/SUB → 高字 ADC/SBB','低字先产生 CF，再把进位或借位接到高字。左移可用先 SHL 低字再 RCL 高字。','ADD AX,BX\nADC DX,CX','得到 DX:AX + CX:BX。','两个依赖 CF 的步骤之间不要覆盖 CF。','ADD ADC SUB SBB SHL RCL',{page:'03',aliases:['多字运算','多精度','32位加法'],keywords:'双字 加减法 多字移位'}],
+  ['LOOP_PATTERN','循环的入口、主体与退出','初始化 → 判断或循环体 → 更新 → 退出','计数循环可用 LOOP，按数据结束的循环通常用 CMP/TEST 加 Jcc。','JCXZ done\nagain: INC AX\nLOOP again\ndone: NOP','对 CX=0 的输入不执行主体。','双重循环如果都用 CX，内层前保存外层 CX，内层后恢复。','LOOP JCXZ CMP ARRAY',{page:'04',aliases:['循环结构','多重循环'],keywords:'计数循环 条件控制循环 双重循环 排序'}]
+]) {
+  concept(name,title,syntax,meaning,'视示例中执行的具体指令而定。',example,result,pitfall,related,options);
+}
+add('system','DISPMSG','课本库：显示 0 结尾字符串','MOV AX, OFFSET msg → CALL DISPMSG','课本 IO.INC/IO.LIB 中的子程序。AX 传消息在数据段内的偏移。','按课本库约定；调用者自行保护需要跨调用保留的标志和寄存器。','; msg DB \'Hello\',0\nMOV AX, OFFSET msg\nCALL DISPMSG','显示 Hello。','这里用 0 结尾和 AX；DOS 功能 09H 用 $ 结尾和 DS:DX。','INCLUDE CALL DOS09',{keywords:'课本库 字符串 显示 0结尾'});
+add('system','DISPCRLF','课件示例：输出回车换行','CALL DISPCRLF','《汇编基础05》的例 5-2 通过两次 DOS 功能 02H 依次输出回车 0DH 和换行 0AH。','依子程序的实现而定。','CALL DISPCRLF','之后的文字移到下一行行首。','DISPCRLF 是示例中的子程序名。使用前要确保当前项目定义或声明了它。','DISPMSG CALL DOS02',{page:'05',keywords:'换行 回车'});
+add('system','DOS_LIBRARY','课本 IO.INC 输入输出子程序','INCLUDE IO.INC；CALL 子程序名','常见 readsiw/readhw 读取有符号十进制字或十六进制字；dispsiw/disphw 用于显示字。具体参数以本课 IO.INC 为准。','按库接口约定。','INCLUDE IO.INC\n; 程序主体中调用\nCALL READSIW','读取一个有符号十进制字，课内例程随后使用 AX。','库调用和 DOS INT 21H 有各自的参数约定。','INCLUDE INCLUDELIB DISPMSG DISPCRLF INT_21H',{page:'05',aliases:['READSIW','READHW','READBW','DISPSIW','DISPHW','DISPBB','IO.INC'],keywords:'读数字 显示数字 输入输出库'});
+
+for (const [name,title,syntax,meaning,flags,example,result,tip,related,extra,aliases=[]] of [
+ ['MOVSX','带符号扩展并传送','MOVSX r16/r32, 更窄的寄存器/内存','复制源的符号位来填满目的的高位。',same,'MOV BL, 92H\nMOVSX AX, BL','AX=FF92H。','目的必须比源宽，且为寄存器；纯 8086 可按场景用 CBW/CWD。','MOVZX CBW CWD','80386+'],
+ ['MOVZX','零扩展并传送','MOVZX r16/r32, 更窄的寄存器/内存','把源的高位补 0 后写入更宽的目的寄存器。',same,'MOV BL, 92H\nMOVZX AX, BL','AX=0092H。','即使源最高位为 1，扩展填的也是 0。','MOVSX MOV CBW','80386+'],
+ ['CWDE','把 AX 符号扩展到 EAX','CWDE','以 AX 的符号位填充 EAX 的高 16 位。',same,'MOV AX, 8000H\nCWDE','EAX=FFFF8000H。','','CBW CDQ MOVSX','80386+'],
+ ['CDQ','把 EAX 符号扩展到 EDX:EAX','CDQ','以 EAX 的符号位填充 EDX。常用于 32 位有符号除法前。',same,'MOV EAX, -1\nCDQ','EDX=FFFFFFFFH。','','CWD CWDE IDIV','80386+'],
+ ['PUSHA','一次保存八个 16 位通用寄存器','PUSHA','依次压入 AX、CX、DX、BX、原 SP、BP、SI、DI。',same,'PUSHA','栈深增加 16 字节，DI 在新栈顶。','原始 8086 只能逐个 PUSH。','POPA PUSH PUSHAD','80186+'],
+ ['POPA','恢复 16 位通用寄存器','POPA','按 DI、SI、BP、略过保存的 SP、BX、DX、CX、AX 的顺序取栈。',same,'PUSHA\nPOPA','若栈匹配，恢复通用寄存器，SP 前移 16 字节。','不会把栈中保存的 SP 字直接写入 SP。','PUSHA POP POPAD','80186+'],
+ ['PUSHAD','一次保存八个 32 位通用寄存器','PUSHAD','依次压入 EAX、ECX、EDX、EBX、原 ESP、EBP、ESI、EDI。',same,'PUSHAD','栈占用增加 32 字节。','保存的是执行前的 ESP 值。','PUSHA POPAD','80386+'],
+ ['POPAD','恢复 32 位通用寄存器','POPAD','逐个恢复 PUSHAD 保存的寄存器，跳过栈中 ESP 项。',same,'PUSHAD\nPOPAD','如果两条之间栈保持平衡，会恢复寄存器。','','PUSHAD POPA','80386+'],
+ ['PUSHFD','保存 EFLAGS 映像','PUSHFD','把 32 位 EFLAGS 的栈映像压栈。',same,'PUSHFD\nPOP EAX','EAX 得到 EFLAGS 的栈映像。','部分特殊位在栈映像中有额外规则。','POPF PUSHF POPFD','80386+'],
+ ['POPFD','从栈恢复 EFLAGS','POPFD','从 32 位栈项恢复可写的 EFLAGS 位。','修改当前模式和权限允许恢复的标志位。','PUSHFD\nPOPFD','恢复允许恢复的位。','不保证把所有保留位或受权限限制的位原样写回。','PUSHFD POPF','80386+'],
+ ['JECXZ','ECX 为零时短跳转','JECXZ 短标号','直接检查 ECX。',same,'JECXZ done','ECX 为 0 时跳到 done。','测试 ECX，和测试 CX 的 JCXZ 不同。','JCXZ LOOP','80386+'],
+ ['SETcc','把条件写成字节 0 或 1','SETcc r/m8','条件为真写 1，否则写 0。cc 是占位，实际写 SETE、SETNE、SETB 等。','读取相应状态标志，不修改 FLAGS。','CMP AX, BX\nSETE AL','原 AX 等于 BX 时 AL=1，否则 AL=0。','只写 8 位；AL 改变时 AH 保持原值。','Jcc CMOVcc CMP','80386+'],
+ ['BSWAP','反转 32 位寄存器的字节顺序','BSWAP r32','交换字节 3 与 0、字节 2 与 1。',same,'MOV EAX, 00112233H\nBSWAP EAX','EAX=33221100H。','按字节交换，不按单个位取反。','XCHG ENDIAN','80486+'],
+ ['XADD','交换并相加','XADD r/m, reg','源寄存器得到旧目的；目的得到两者执行前的和。',status,'MOV BL,12H\nMOV DL,2\nXADD BL,DL','BL=14H，DL=12H。','源必须是寄存器。','XCHG ADD CMPXCHG','80486+'],
+ ['CMPXCHG','比较累加器后有条件交换','CMPXCHG r/m, reg','隐含 AL/AX/EAX 与目的做比较。相等则用源改写目的，否则把旧目的复制到累加器。',status,'MOV AL,12H\nMOV BL,12H\nMOV DL,2\nCMPXCHG BL,DL','相等，因此 ZF=1、BL=02H、AL=12H。','ZF=0 时会更新累加器。源是显式寄存器。','CMP XCHG XADD','80486+'],
+ ['CMOVcc','条件成立时复制数据','CMOVcc r16/r32, r/m16/r/m32','条件为真时把源复制到目的寄存器，否则保持目的寄存器。cc 是占位，可用 CMOVE、CMOVB 等。','读取相应状态标志，不修改 FLAGS。','TEST ECX, ECX\nCMOVE EAX, EBX','ECX=0 时才把 EBX 送 EAX。','没有字节形式。内存源仍可能被访问并触发异常，即使条件不成立。','SETcc Jcc MOV','Pentium Pro+',['CMOVEQ']],
+ ['CPUID','读取处理器标识与特性','CPUID（EAX 为功能号；某些叶还用 ECX）','按输入功能号查询厂商、功能特性等，结果写入 EAX、EBX、ECX、EDX。',same,'XOR EAX,EAX\nCPUID','叶 0 用 EBX、EDX、ECX 返回厂商字符串片段，EAX 返回最高基本叶号。','它不是特权指令。实际可用的叶依处理器而定。','MOV BSWAP','支持 CPUID 的处理器']
+]) {
+  add('ext',name,title,syntax,meaning,flags,example,result,tip,related,{extra,aliases,page:['CWDE','CDQ'].includes(name)?'03':''});
+}
+for (const [name,title,verb] of [['BT','读取指定的位',''],['BTC','测试并翻转指定的位','随后翻转该位。'],['BTR','测试并清除指定的位','随后清零该位。'],['BTS','测试并置位','随后把该位置 1。']]) {
+  add('ext',name,title,`${name} r/m16 或 r/m32, 立即数/寄存器位索引`,`把指定位的旧值送 CF。${verb}`,
+    'CF 得到选定位；ZF 保持，OF、SF、AF、PF 未定义。',
+    'MOV EAX, 20H\n'+name+' EAX, 5',
+    'CF=1。'+(verb.includes('翻转')||verb.includes('清零')?'EAX 变成 0。':'EAX 仍为 20H。'),
+    '内存位串和寄存器操作数对超宽索引的解释不同。',
+    'BT BTC BTR BTS TEST',{extra:'80386+',keywords:'位测试 置位 清位'});
+}
+for (const [names,title,condition] of jumpRules) {
+  const [primary,...aliases] = names.split(' ').map(n=>n.slice(1));
+  for (const [prefix,family,extra] of [['SET','SETcc','80386+'],['CMOV','CMOVcc','Pentium Pro+']]) {
+    const name=prefix+primary, isSet=prefix==='SET';
+    add('ext',name,(isSet?'条件置字节：':'条件传送：')+title,`${name} ${isSet?'r/m8':'r16/r32, r/m16/r/m32'}`,
+      `当 ${condition} 时，${isSet?'把目的置为 1；否则置为 0。':'复制源到目的；否则保持目的。'}`,
+      '读取相应状态标志。不写 FLAGS。',`CMP CX, DX\n${name} ${isSet?'AL':'AX, DX'}`,
+      `如果 ${condition}，${isSet?'AL=1。':'AX 取得 DX 的值。'}`,
+      isSet?'目标必须是字节。':'目的在寄存器中，使用 16 或 32 位。',
+      family+' J'+primary,{aliases:aliases.map(a=>prefix+a),extra});
+  }
+}
+for (const [base,title,formula,pointer] of stringOps) {
+  const name=base+'D';
+  add('ext',name,title+'（双字）',name,`${formula.replaceAll('AL 或 AX','EAX')}，宽度为 4 字节。按地址大小选 SI/DI 或 ESI/EDI，使用 DF 增减 4。`,
+    base==='CMPS'||base==='SCAS'?status:same,'CLD\n'+name,`处理 1 个双字后，所用的 ${pointer}（或扩展寄存器）前进 4 字节。`,
+    name==='MOVSD'?'这里指整数串指令。带 XMM 操作数的同名 MOVSD 属于 SSE2。':'数据宽度和地址宽度可分别选择。',
+    base+'W '+base+'B',{extra:'80386+'});
+}
+directive('.386','汇编时启用 80386 指令','.386','允许汇编器识别 80386 指令。它不会让原始 8086 获得运行这些指令的能力。','.MODEL SMALL\n.386','可在课内 DOS 程序中使用 80386 扩展。','课件示例把处理器选择放在 .MODEL 之后，以保留相应 16 位程序布局。','MOVZX MOVSX .MODEL',{page:'06',extra:'MASM'});
+directive('.686','汇编时启用 Pentium Pro 指令','.686','允许汇编器接受该代指令（依 MASM 版本而异）。','.MODEL SMALL\n.686','可在课件第 6 章示例中汇编相关指令。','运行时处理器或模拟器也必须支持。','.386 CMOVcc CPUID',{page:'06',extra:'MASM'});
+
+
+concept('BRACKETS','中括号与内存操作数','变量[偏移] / [有效地址]','方括号中的有效地址用于定位内存数据。使用 MASM 的已定义变量时，变量名本身也可以表示内存操作数。','看访问内存的具体指令。','MOV AX, [BX]\nLEA SI, [BX]','第一条取数据，第二条取同一地址表达式的偏移。','括号本身不确定宽度。写入立即数时可加 BYTE PTR 或 WORD PTR。','EA PTR LEA MOV',{page:'02',display:'[ ]',aliases:['[]','[ ]','中括号'],keywords:'方括号 内存地址'});
+concept('SEG_OVERRIDE','显式指定内存访问的段','段寄存器:[偏移表达式]','在默认段不合适时，给部分内存操作明确指定段寄存器。','段超越前缀不单独写标志。','MOV AX, DS:[BP+4]','该内存操作数从 DS 而不是默认 SS 读取。','串指令的目的段 ES 不用这种方式改写。','EA DS SS ES',{page:'02',aliases:['段超越','段超越前缀','段覆盖']});
+concept('PARAMETERS','子程序传参的三种方式','寄存器 / 共享变量 / 堆栈','短参数可放寄存器；多个调用者可依约访问共享变量；堆栈适合参数较多或调用深度变化的情况。','以调用约定为准。','MOV AX, OFFSET msg\nCALL DISPMSG','这里通过 AX 传参数的地址。','要区分传值和传地址，也要先约定返回值放哪。','STACK_FRAME CALL RET DISPMSG',{page:'05',aliases:['参数传递','共享变量传参','寄存器传参']});
+directive('REQ','把宏参数声明为必填','参数名:REQ','MASM 在调用宏时要求提供这个参数。','save MACRO reg:REQ\n  PUSH reg\nENDM\nsave BX','此次展开得到 PUSH BX。','它是宏的形参属性。','MACRO IFB IFNB',{page:'05',aliases:[':REQ'],keywords:'宏参数 必填'});
+for (const [name,bytes] of [['BYTE',1],['WORD',2],['DWORD',4],['FWORD',6],['QWORD',8],['TBYTE',10]]) {
+  directive(name,`${bytes} 字节宽度的类型名`,`${name} PTR 表达式`,`在类型上下文中表示宽度为 ${bytes} 字节，告诉汇编器怎样解释数据。`,
+    bytes===1?'MOV BYTE PTR [BX], 1':bytes===2?'MOV WORD PTR [BX], 1':`n ${name} ?`,
+    bytes<3?`从 BX 对应偏移起写入 ${bytes} 字节。`:`示例声明在数据段中为 n 保留 ${bytes} 字节。`,
+    '使用何种 CPU 指令及是否支持此宽度，要看具体语法和处理器。','PTR TYPE DB DW DD');
+}
+
+const additionalTips = new Map([
+  ['NOP','它有实际机器码，会占指令空间并推进 IP。'],
+  ['DAS','它依赖前面 SUB/SBB 产生的 AF、CF，中间勿插入会改变标志的指令。'],
+  ['AAS','只调整 AL 的个位与 AH 的十位借位。若要用字符显示，之后另做 ASCII 转换。'],
+  ['AAD','十位和个位需按非压缩十进制数字放入 AH、AL，避免把一个压缩 BCD 字节直接当作输入。'],
+  ['OR','掩码中为 0 的位原样保留；若要清零位，应使用 AND。'],
+  ['INTO','只有 OF=1 才调用。CF=1 本身不会触发。'],
+  ['WAIT','如果外部信号一直未就绪，原始 8086 会继续等待。'],
+  ['LABEL','原有变量和新名称可以从同一地址按不同宽度访问。注意实际可读写的字节数。'],
+  ['EVEN','当前位置若已经是偶数，无须额外对齐。'],
+  ['EXTRN','外部符号最终需要由链接进来的模块提供。声明的近远属性须一致。'],
+  ['FOR','逗号分隔的实参列表应由尖括号包起，最后用 ENDM。'],
+  ['FORC','它拆字符。要按逗号分隔的实参拆分，使用 FOR。'],
+  ['ELSE','必须放在同一个条件汇编块内，并由 ENDIF 收尾。'],
+  ['ENDIF','配对的是 IF 系列；宏和重复汇编由 ENDM 收尾。'],
+  ['ANGLE','需要传递本身有特殊含义的字符时，可用 ! 转义。'],
+  ['ESCAPE','这里是 MASM 的宏文本转义，具体行为取决于所在的文本界定符。'],
+  ['TEXTEQU','文本会在汇编阶段替代标识符，仍需保证替换后是合法语句。'],
+  ['CWDE','只扩展 AX。若已经有 EAX 并要为 32 位 IDIV 准备 EDX 则用 CDQ。'],
+  ['CDQ','检查的是 EAX 的位 31，原来的 AX 最高位不是判断依据。'],
+  ['POPAD','必须让栈顶回到对应的 PUSHAD 所留位置，再执行恢复。']
+]);
+for (const entry of entries) if (!entry.pitfall) entry.pitfall=additionalTips.get(entry.name);
+
+for (const [name,display,title,syntax,meaning,example,result,pitfall,related,page,aliases] of [
+ ['BASE_CONVERSION','进制转换','二进制、十进制与十六进制互转','位权求和；十进制转其他进制时除基取余，逆序读','二进制转十六进制，从右向左每四位分一组，最高组不足时左补 0。十六进制按每位乘相应的 16 的幂可转为十进制。','10110111B → 1011 0111B → 0B7H\n0B7H = 11×16 + 7 = 183','三种写法代表同一个数。','把 B7 写成 MASM 十六进制字面量时，要在开头补 0，即 0B7H。','RADIX TWOS BCD','02',['进制转换','二进制转十六进制','十进制转二进制','位权']],
+ ['PROGRAM_FORMAT','汇编程序格式','DOS 下的 MASM 简化段源程序','.MODEL → .STACK → .DATA → .CODE → .STARTUP → .EXIT → END','声明模型、栈和数据后写代码。.STARTUP 生成初始化所需代码，.EXIT 生成退出 DOS 的代码。','.MODEL SMALL\n.STACK\n.DATA\nmsg DB \'Hi\',\'$\'\n.CODE\n.STARTUP\n  MOV DX, OFFSET msg\n  MOV AH, 09H\n  INT 21H\n.EXIT\nEND','在相应的 DOS/MASM 环境中显示 Hi 并退出。','如果手写入口，就要正确初始化 DS，并按程序布局给 END 指定入口。.EXIT 与 END 用途不同。','.MODEL .STARTUP .EXIT @DATA END DOS09','01',['汇编程序格式','汇编语言格式','源程序框架']],
+ ['MASKING','逻辑屏蔽','用掩码清零、置位、翻转或检查','AND 清位 / OR 置位 / XOR 翻转 / TEST 检查','先圈出要处理的位。清零时在这些位置填 0，其余填 1；置位、翻转或检查时，目标位填 1，其余填 0。','AND AL, 0F6H  ; 清第 0、3 位\nOR  AL, 09H   ; 置第 0、3 位\nTEST AL, 09H  ; 检查第 0、3 位','TEST 的 ZF=1 表示两个目标位都为 0，ZF=0 表示至少一个为 1。','“至少一个为 1”与“全部为 1”不同。若要判断全部为 1，可掩码后用 CMP 与掩码比较。','AND OR XOR NOT TEST','03',['逻辑屏蔽','屏蔽作用','掩码选择','清位']],
+ ['SHIFT_MULTIPLY','移位乘常数','把乘数分解为 2 的幂','左移 1 位乘 2；用移位加减组合其他倍数','如 5x=4x+x，7x=8x−x。先保存还要使用的原值，再做移位与相加减。','MOV BX, AX\nSHL AX, 1\nSHL AX, 1\nADD AX, BX','AX 得到原值的 5 倍，结果只保留 16 位。','8086 多位计数只能通过 CL，或重复执行 SHL 1。只保留一字时注意溢出。','SHL ADD SUB MUL MULTIWORD','03',['移位乘常数','移位乘法','移位乘以某个数','乘5']],
+ ['ARRAY_SUM','数组求和','PPT 例 4-13：计数循环求和','清零累加器 → 按元素读取并累加 → 指针前移','对 DW 数组每轮读一字，指针加 2。LENGTHOF 得元素数，TYPE 得一项的字节数。','XOR AX, AX\nMOV BX, OFFSET arr\nMOV CX, LENGTHOF arr\nJCXZ done\nagain: ADD AX, [BX]\n  ADD BX, TYPE arr\n  LOOP again\ndone: MOV sum, AX','对 arr DW 2,3,5，sum 得 10。','若总和可能超过 16 位，选更宽结果或用 ADC 接高字。CX 初始为 0 时先跳过循环。','ARRAY MULTIWORD LOOP JCXZ LENGTHOF TYPE','04',['数组求和','求和','例4-13','例 4-13']],
+ ['ARRAY_MAX','数组求最大值','PPT 例 4-14：遍历并保留最大值','首元素作当前最大 → 与后续元素比较','设 AX 保存当前最大值。每轮比较下一项，只有新元素更大时才替换 AX。','; arr 必须非空\nMOV SI, OFFSET arr\nMOV AX, [SI]\nMOV CX, LENGTHOF arr - 1\nJCXZ done\nagain: ADD SI, TYPE arr\n  CMP AX, [SI]\n  JGE keep\n  MOV AX, [SI]\nkeep: LOOP again\ndone: NOP','对有符号数组 −3、0、20、900、−56，AX 得 900。','全部是负数时，用 0 作初始最大值会出错。无符号数组要把 JGE 改为 JAE。','ARRAY LOOP CMP JGE JAE','04',['数组求最大值','求最大值','数组比较','例4-14','例 4-14']],
+ ['SORT_PATTERN','冒泡排序','PPT 例 4-18：相邻比较和交换','外层缩短未排序范围，内层比较相邻项','升序排序时，依次比较相邻两项，左边更大就交换。每趟结束后当前最大项落在未排序范围末尾。','; 已知 SI 指向当前 DW 元素\nMOV AX, [SI]\nCMP AX, [SI+2]\nJLE ordered\nXCHG AX, [SI+2]\nMOV [SI], AX\nordered: ADD SI, 2','完成一次有符号的相邻比较并按需交换，再移到下一对。','一趟需要比较相邻对数，首趟是 n−1 次。两个循环同时用 CX 时，进入内层前保存外层 CX。','ARRAY CMP JLE XCHG LOOP_PATTERN','04',['冒泡排序','排序','例4-18','例 4-18']],
+ ['HEX_DIGIT','十六进制输出','PPT 例 5-3：将半字节转成 ASCII','取低 4 位 → 加 30H → 超过字符 9 再加 7','AL 低四位给出 0～15。0～9 映射到字符 0～9，10～15 映射到 A～F。','AND AL, 0FH\nADD AL, 30H\nCMP AL, 39H\nJBE done\nADD AL, 7\ndone: NOP','若 AL 低四位是 0AH，最后 AL=41H，即 A。','完整显示一个 16 位字，要按顺序取四个半字节，保留循环仍需要的原值。','ASCII AND ROL CALL DOS02','05',['十六进制输出','十六进制显示','半字节','例5-3','例 5-3']],
+ ['MACRO_VS_PROC','宏与子程序','区分宏展开与运行时调用','MACRO / ENDM；PROC / ENDP + CALL / RET','宏在汇编时把源代码展开到调用位置。子程序在程序运行时保存返回地址并转到共享的代码体执行。','clearreg MACRO reg\n  XOR reg, reg\nENDM\nclearreg AX\nclearreg BX','生成 XOR AX, AX 和 XOR BX, BX 两条指令。','宏内有需要重复展开的标号时声明 LOCAL。子程序则要配对 CALL/RET 并平衡栈。','MACRO LOCAL PROC CALL RET PARAMETERS','05',['宏与子程序','宏调用','宏定义','例5-10','例 5-10']]
+]) {
+ concept(name,title,syntax,meaning,'由示例用到的各条指令决定。',example,result,pitfall,related,{display,page,aliases});
+}
+</script>
+<script>const reviewChapters = [
+  ['8086 基础与 DOS', [
+    ['8086 寄存器的用法','重点区分 AX/BX/CX/DX、SP/BP、SI/DI、段寄存器和 FLAGS。', [['AX','寄存器 AX'],['CX','循环计数 CX'],['SP','堆栈指针 SP'],['FLAGS','标志寄存器']]],
+    ['存储器组织与地址转换','20 位地址空间、小端排列，以及段值乘 16 再加偏移。', [['PHYSICAL','地址转换'],['ENDIAN','小端排列'],['EA','默认段']]],
+    ['源程序格式与 DOS 功能','会读简化段定义；记住 INT 21H 的 01H、02H、09H 和 4CH 四个功能。', [['PROGRAM_FORMAT','程序格式'],['INT 21H','DOS 功能入口'],['DOS09','字符串输出'],['DOS4C','结束程序']]]
+  ]],
+  ['数据、变量与寻址', [
+    ['二进制、十进制、十六进制转换','会按位权求十进制，十六进制和二进制按四位一组互转。', [['BASE_CONVERSION','进制转换'],['RADIX','MASM 数值写法']]],
+    ['负数求补、ASCII 和压缩 BCD','区分补码、字符编码和十进制数字编码。', [['TWOS','负数补码'],['ASCII','ASCII'],['BCD','压缩 BCD']]],
+    ['常量、变量定义、定位和属性','会写 EQU、DB/DW/DD、ORG；能区分 OFFSET、TYPE、LENGTHOF、SIZEOF 和 PTR。', [['EQU','常量 EQU'],['DB','DB'],['DW','DW'],['DD','DD'],['ORG','定位 ORG'],['TYPE','TYPE'],['LENGTHOF','LENGTHOF'],['SIZEOF','SIZEOF'],['OFFSET','OFFSET'],['PTR','PTR']]],
+    ['数据寻址方式','区分立即、寄存器和各类内存寻址。重点检查 BP 的默认段和地址组合。', [['EA','数据寻址'],['SEG_OVERRIDE','段超越'],['BRACKETS','中括号']]]
+  ]],
+  ['传送、算术与位操作', [
+    ['数据传送与查表','会解释目的与源、堆栈、取地址与按 AL 查表。', [['MOV','MOV'],['POP','POP'],['PUSH','PUSH'],['LEA','LEA'],['XLAT','XLAT']]],
+    ['加减乘除','会判进位与溢出、选择有符号/无符号乘除，并定位隐含寄存器。', [['ADD','加法 ADD'],['ADC','进位加 ADC'],['SUB','减法 SUB'],['SBB','借位减 SBB'],['MUL','MUL'],['IMUL','IMUL'],['DIV','DIV'],['IDIV','IDIV'],['CWD','符号扩展 CWD']]],
+    ['逻辑屏蔽与移位乘常数','AND 清位、OR 置位、XOR 翻转、TEST 只测；会用移位和加减计算常数倍。', [['MASKING','掩码选择'],['SHIFT_MULTIPLY','移位乘常数'],['SHL','SHL'],['SHR','SHR'],['SAR','SAR']]]
+  ]],
+  ['分支、循环与数组', [
+    ['Jcc 与 JMP','会根据比较对象的符号属性选条件跳转，能写有条件分支和无条件跳转。', [['Jcc','条件跳转总表'],['JMP','JMP'],['CMP','CMP']]],
+    ['循环、遍历、求和与比较','把初始化、索引步长、条件检查和结束值放回完整循环里理解。', [['LOOP_PATTERN','循环结构'],['ARRAY','数组遍历'],['ARRAY_SUM','数组求和'],['ARRAY_MAX','比较求最大值'],['SORT_PATTERN','冒泡排序']]],
+    ['PPT 例题和课后程序题','PPT 例 4-13 数组求和、4-14 求最大值、4-18 冒泡排序；课后第 4 章可找 4.4、4.7、4.13、4.15、4.17、4.19。', [['ARRAY_SUM','例 4-13'],['ARRAY_MAX','例 4-14'],['SORT_PATTERN','例 4-18']]]
+  ]],
+  ['子程序、传参与宏', [
+    ['子程序的定义和调用','会写 PROC/ENDP、CALL/RET；知道参数、返回地址和寄存器保护如何配合。', [['PROC','PROC'],['CALL','CALL'],['RET','RET']]],
+    ['三种传参方式','用同一道题分别指出寄存器参数、共享变量参数和堆栈参数。', [['PARAMETERS','三种传参'],['STACK_FRAME','栈帧与偏移']]],
+    ['宏定义和宏调用','知道宏在汇编时展开，能写形参，能处理宏内标号。', [['MACRO','MACRO'],['LOCAL','LOCAL'],['AMPERSAND','宏参数替换'],['MACRO_VS_PROC','宏与子程序']]],
+    ['PPT 例题和课后程序题','PPT 例 5-3 十六进制显示、5-7 堆栈传参、5-10 宏显示寄存器；课后第 5 章可找 5.7、5.8、5.11、5.13。', [['HEX_DIGIT','例 5-3'],['STACK_FRAME','例 5-7'],['MACRO_VS_PROC','例 5-10 的宏结构']]]
+  ]]
+];
+</script>
+<script>const byCategory = new Map(categories.map(([id, title, page]) => [id, { id, title, page }]));
+const byName = new Map(entries.map(entry => [entry.name, entry]));
+const showName = entry => entry.display || entry.name;
+const normalize = text => text.normalize('NFKC').toUpperCase().trim().replace(/\s+/g, ' ');
+const keywordize = text => normalize(text)
+  .replace(/无符号数/g, '无符号').replace(/有符号数/g, '有符号')
+  .replace(/(大于|小于)或等于/g, '$1等于').replace(/大于等于|>=|≥/g, '大于等于')
+  .replace(/小于等于|<=|≤/g, '小于等于').replace(/(是|的)?指令(是什么|怎么用|有哪些)?$/g, '')
+  .replace(/[，。！？、?\s]/g, '');
+const direct = new Map();
+for (const entry of entries) {
+  direct.set(normalize(entry.name), entry);
+  for (const alias of entry.aliases || []) direct.set(normalize(alias), entry);
+}
+const chineseSynonyms = new Map([
+  ['压栈','PUSH'],['入栈','PUSH'],['出栈','POP'],['弹栈','POP'],['右移','SHR'],['左移','SHL'],['进位标志','CF'],['比较','CMP'],['逻辑比较','TEST'],['比较相等','JE'],['零跳','JE'],['跳转','Jcc'],
+  ['清零','XOR'],['高位补零','MOVZX'],['符号扩展','CBW'],['取地址','LEA'],
+  ['无符号大于等于','JAE'],['无符号小于等于','JBE'],['无符号大于','JA'],['无符号小于','JB'],
+  ['有符号大于等于','JGE'],['有符号小于等于','JLE'],['有符号大于','JG'],['有符号小于','JL'],
+  ['字符串输出','DOS09'],['显示字符串','DOS09'],['键盘输入','DOS01'],['字符串查找','REPNE'],
+  ['数组占用字节','SIZEOF'],['程序退出','DOS4C'],['有符号比较','Jcc'],['无符号比较','Jcc'],
+  ['把AL符号扩展到AX','CBW'],['把AX符号扩展到DX:AX','CWD'],['条件跳转','Jcc'],['条件转移','Jcc'],['带借位减','SBB']
+]);
+const tokens = /[.@A-Z_?$][A-Z0-9_.?@$]*/gi;
+const prefixSet = new Set(['REP','REPE','REPZ','REPNE','REPNZ','LOCK']);
+const referenceOperators = new Set(['OFFSET','SEG','TYPE','LENGTHOF','SIZEOF','LENGTH','SIZE','PTR','DUP','SHORT','THIS','@DATA']);
+const declarations = new Set(['PROC','ENDP','SEGMENT','ENDS','DB','DW','DD','DF','DQ','DT','EQU','TEXTEQU','MACRO','LABEL']);
+const comparisonText = { '>':'大于','<':'小于','=':'等于' };
+function normalizedQuestion(text) {
+  return keywordize(text).replace(/(有符号|无符号)([><=])(?=$|时|跳)/, (_, prefix, sign) => prefix + comparisonText[sign])
+    .replace(/(成立)?时?(如何|怎么)?(进行)?跳(转)?(用什么)?$/, '');
+}
+function codeMetadata(raw) {
+  const lines = raw.normalize('NFKC').replace(/[‘’]/g,"'").replace(/[“”]/g,'"')
+    .split(/\r?\n/).map(line => line.replace(/"[^"]*"|'[^']*'|;.*$/g, part => part[0] === ';' ? '' : part)
+      .replace(/^(?:[A-Z_?.@$][\w?.@$]*|@@)\s*:\s*/i, '').trim()).filter(Boolean);
+  const recognized = [];
+  let dosFunction, priority;
+  const addMatch = (entry, text) => {
+    if (entry && !recognized.some(item => item.entry === entry)) recognized.push({entry,text});
+  };
+  for (const line of lines) {
+    const words = line.match(tokens) || [];
+    const first = normalize(words[0] || '');
+    const second = normalize(words[1] || '');
+    let primary = direct.get(first);
+    if (declarations.has(second)) primary = second==='DF'?byName.get('DF_DEFINE'):direct.get(second);
+    if (first==='DF' && words.length>1) primary=byName.get('DF_DEFINE');
+    if (!primary && /^\S+\s*=/.test(line)) primary = byName.get('EQUALS');
+    if (!primary || (primary.category === 'concepts' && words.length > 1)) {
+      dosFunction = undefined;
+      continue;
+    }
+    const symbol = declarations.has(second) ? second : first;
+    const upper = normalize(line);
+    if (/^INT\s+(?:0*21H|0X21|33D?)$/.test(upper)) {
+      priority = dosFunction ? byName.get('DOS'+dosFunction) : byName.get('INT 21H');
+      addMatch(priority, dosFunction ? `INT 21H · AH=${dosFunction}H` : 'INT 21H');
+      addMatch(byName.get('INT 21H'), 'INT 21H');
+      dosFunction = undefined;
+    } else {
+      addMatch(primary, symbol);
+      if (prefixSet.has(first)) addMatch(direct.get(second), second);
+      if (first === 'CALL' && direct.get(second)?.category === 'system') addMatch(direct.get(second), second);
+      const registerAssignments = upper.match(/^MOV\s+(AH|AX)\s*,\s*(0X[0-9A-F]+|[0-9A-F]+H|\d+D?)$/);
+      if (registerAssignments) {
+        const [,register,operand] = registerAssignments;
+        const number = operand.endsWith('H') ? parseInt(operand,16) : operand.startsWith('0X') ? Number(operand) : parseInt(operand,10);
+        const ah = register === 'AX' ? ((number >>> 8) & 255) : (number & 255);
+        const code = ah.toString(16).toUpperCase().padStart(2,'0');
+        dosFunction = byName.has('DOS'+code) ? code : undefined;
+      } else if (/^\w+\s+(AH|AX|EAX)\b/.test(upper) || ['CALL','INT','JMP','MUL','IMUL','DIV','IDIV','CBW','LAHF','XLAT'].includes(first)) {
+        dosFunction = undefined;
+      }
+    }
+    for (const word of words.slice(1).map(normalize)) {
+      if (referenceOperators.has(word)) addMatch(direct.get(word), word);
+    }
+  }
+  if (priority) recognized.sort((a,b)=>Number(b.entry===priority)-Number(a.entry===priority));
+  return recognized;
+}
+const indexed = entries.map(entry => ({
+  entry,
+  names: [entry.name, ...(entry.aliases || [])].map(normalize),
+  title: keywordize(entry.title),
+  keywords: keywordize(entry.keywords || ''),
+  body: keywordize([entry.meaning,entry.pitfall].join(' '))
+}));
+function distance(a,b) {
+  let row = Array.from({length:b.length+1}, (_,index)=>index);
+  for (const x of a) {
+    let previous = row[0]++;
+    for (let i=1;i<=b.length;i++) {
+      const old = row[i];
+      row[i]=Math.min(old+1,row[i-1]+1,previous+Number(x!==b[i-1]));
+      previous=old;
+    }
+  }
+  return row[b.length];
+}
+function search(raw) {
+  const normalized = normalize(raw);
+  const exact = direct.get(normalized);
+  if (exact) {
+    const variants = {DF:'DF_DEFINE', IF:'IF_FLAG'};
+    return {items:variants[normalized]?[exact,byName.get(variants[normalized])]:[exact],exact:normalized};
+  }
+  const code = codeMetadata(raw);
+  if (code.length) return {items:code.map(item=>item.entry),code};
+  const needle = normalizedQuestion(raw);
+  if (!needle) return {items:[]};
+  const best = byName.get(chineseSynonyms.get(needle));
+  const parts = normalized.split(/\s+/).map(keywordize).filter(Boolean);
+  const ranked = [];
+  for (const item of indexed) {
+    let rank = 0;
+    if (item.names.some(name=>name.startsWith(normalized))) rank=125;
+    if (item.title===needle) rank=Math.max(rank,120);
+    if (item.title.startsWith(needle)) rank=Math.max(rank,100);
+    if (item.title.includes(needle)) rank=Math.max(rank,85);
+    if (item.keywords.includes(needle)) rank=Math.max(rank,72);
+    if (item.body.includes(needle)) rank=Math.max(rank,42);
+    if (parts.length>1 && parts.every(part=>item.title.includes(part)||item.keywords.includes(part))) rank=Math.max(rank,58);
+    if (item.entry===best) rank=140;
+    if (rank) ranked.push({entry:item.entry,rank});
+  }
+  ranked.sort((a,b)=>b.rank-a.rank || a.entry.name.localeCompare(b.entry.name,'en'));
+  if (ranked.length) return {items:ranked.map(item=>item.entry)};
+  if (/^[A-Z0-9.]{2,9}$/.test(normalized)) {
+    const alternatives = indexed.filter(item=>item.names.some(name=>/^[A-Z0-9.]{2,9}$/.test(name)&&distance(name,normalized)===1))
+      .map(item=>item.entry).slice(0,6);
+    return {items:[], alternatives};
+  }
+  return {items:[]};
+}
+</script>
+<script>const $ = id => document.getElementById(id);
+const input = $('query');
+const articleHost = $('main');
+const announcement = $('announcement');
+const searchForm = $('search-form');
+const icons = {
+  terminal:'<path d="m5 7 5 5-5 5m8 0h6"/>',
+  search:'<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>',
+  grid:'<rect x="4" y="4" width="6" height="6" rx="1.25"/><rect x="14" y="4" width="6" height="6" rx="1.25"/><rect x="4" y="14" width="6" height="6" rx="1.25"/><rect x="14" y="14" width="6" height="6" rx="1.25"/>',
+  book:'<path d="M5 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1 0-4h13M4 18V6a2 2 0 0 1 2-2m2 5h7m-7 3h4"/>',
+  info:'<circle cx="12" cy="12" r="8"/><path d="M12 11v5m0-8h.01"/>',
+  close:'<path d="m7 7 10 10M17 7 7 17"/>',
+  next:'<path d="m10 6 6 6-6 6"/>',
+  back:'<path d="m14 6-6 6 6 6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16"/>',
+  flag:'<path d="M5 21V4m0 1h12l-2 4 2 4H5"/>',
+  bulb:'<path d="M9 18h6m-5 3h4m-5-6a5 5 0 1 1 6 0c-.6.45-1 1-1 1.5h-4c0-.5-.4-1.05-1-1.5Z"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+  route:'<path d="M5 5v14m0-9h7a4 4 0 0 0 4-4V4m0 7v3a4 4 0 0 0 4 4m-2-16-2 2-2-2"/>',
+  sum:'<path d="M18 5H6l6 7-6 7h12"/>',
+  layers:'<path d="m4 9 8-5 8 5-8 5-8-5Zm0 4 8 5 8-5m-16 4 8 5 8-5"/>',
+  list:'<path d="M9 6h10M9 12h10M9 18h10M5 6h.01M5 12h.01M5 18h.01"/>'
+};
+const categoryIcons={data:'layers',math:'sum',bits:'code',flow:'route',strings:'list',flags:'flag',stack:'layers',system:'terminal',masm:'code',ext:'grid',concepts:'book'};
+const categoriesInOrder = categories.map(([id, title])=>({id,title}));
+const byAlphabet = [...entries].sort((a,b)=>showName(a).localeCompare(showName(b),'en')||a.title.localeCompare(b.title,'zh'));
+const chapterTopics = reviewChapters.map(([,topics])=>topics.length);
+const mnemonicAliases = {JNC:'无进位时跳转',JC:'有进位时跳转',JZ:'结果为零时跳转',JNZ:'结果非零时跳转',JNB:'无符号不小于时跳转',SAL:'算术左移',REPZ:'结果仍为零时重复',REPNZ:'结果仍非零时重复'};
+const originLabels = {home:'查询首页',search:'搜索结果',browse:'指令目录',review:'复习重点'};
+let state;
+let composition=false;
+let searchResults={items:[]};
+let recent=[];
+let toastTimer;
+const scrollingPositions=new Map();
+let routeId=0;
+try { recent=JSON.parse(localStorage.getItem('asm-quickref-recent-v1')||'[]'); } catch {}
+if (!Array.isArray(recent)) recent=[];
+
+function node(tag,text,className) {
+  const result=document.createElement(tag);
+  if (text!==null && text!==undefined) result.textContent=text;
+  if (className) result.className=className;
+  return result;
+}
+function icon(name) {
+  const result=node('span',null,'icon');
+  result.setAttribute('aria-hidden','true');
+  result.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
+  return result;
+}
+function button(label,className,onClick,graphic) {
+  const result=node('button',null,className);
+  result.type='button';
+  if (graphic) result.append(icon(graphic));
+  if (label) result.append(node('span',label));
+  result.addEventListener('click',onClick);
+  return result;
+}
+function shellSection(title,description) {
+  const header=node('header',null,'section-header');
+  header.append(node('h1',title));
+  if (description) header.append(node('p',description));
+  return header;
+}
+function toast(message) {
+  const item=$('toast');
+  clearTimeout(toastTimer);
+  item.textContent=message;
+  item.hidden=false;
+  toastTimer=setTimeout(()=>{item.hidden=true;},2200);
+}
+function rememberedQuery(value) {
+  const clean=value.replace(/\r?\n/g,' ↵ ');
+  return clean.length<=220 ? clean : clean.slice(0,217)+'…';
+}
+function focusMain() {
+  articleHost.focus({preventScroll:true});
+}
+function displayAlias(entry,match) {
+  if (match && (entry.aliases||[]).some(alias=>/^[A-Z][A-Z0-9]*$/.test(alias) && normalize(alias)===normalize(match))) return normalize(match);
+  return showName(entry);
+}
+function resultTitle(entry,label) {
+  return label!==showName(entry) ? mnemonicAliases[label]||entry.title : entry.title;
+}
+function searchHitLabel(entry,query,result) {
+  const hit=result.code?.find(item=>item.entry===entry);
+  return displayAlias(entry,hit?.text||result.exact||query);
+}
+function routeHash(next) {
+  if (next.view==='detail') return '#i='+encodeURIComponent(next.entry);
+  if (next.view==='browse') return '#catalog'+(next.category&&next.category!=='all'?'/'+next.category:'');
+  if (next.view==='review') return '#review';
+  if (next.view==='search') return '#search';
+  return location.pathname+location.search;
+}
+function noteScroll() {
+  if(state?.uid) scrollingPositions.set(state.uid,window.scrollY);
+}
+function setRoute(next,{replace=false,keepInput=false,focus=false}={}) {
+  noteScroll();
+  state={...next,uid:String(Date.now())+'-'+(++routeId)};
+  history[replace?'replaceState':'pushState'](state,'',routeHash(state));
+  render({keepInput});
+  if (!keepInput) window.scrollTo(0,0);
+  if (focus) focusMain();
+}
+function entryRoute(entry,{label=showName(entry),from=state.view,restore=state,query=state.query||''}={}) {
+  recent=[entry.name,...recent.filter(name=>name!==entry.name)].slice(0,6);
+  try {localStorage.setItem('asm-quickref-recent-v1',JSON.stringify(recent));} catch {}
+  input.blur();
+  setRoute({view:'detail',entry:entry.name,label,from,restore,query},{focus:true});
+}
+function goBack() {
+  if (state.restore) history.back();
+  else setRoute({view:'home'},{replace:true,focus:true});
+}
+function resultRow(entry,{label=showName(entry),subtitle,group=true,onOpen}={}) {
+  const trigger=button(null,'result-row',onOpen||(()=>entryRoute(entry,{label})));
+  trigger.append(node('code',label,'result-symbol'));
+  const text=node('span',null,'result-text');
+  text.append(node('strong',subtitle||resultTitle(entry,label)));
+  if (group) text.append(node('small',byCategory.get(entry.category).title));
+  trigger.append(text,icon('next'));
+  return trigger;
+}
+function resultList(items,{labelOf=showName,type='rows',onOpen,group=true}={}) {
+  const list=node('ul',null,'result-list '+type);
+  for (const entry of items) {
+    const li=node('li');
+    const label=labelOf(entry);
+    li.append(resultRow(entry,{label,group,onOpen:onOpen?()=>onOpen(entry,label):undefined}));
+    list.append(li);
+  }
+  return list;
+}
+function quickCard(title,description,graphic,destination) {
+  const trigger=button(null,'quick-card',()=>setRoute({view:destination},{focus:true}));
+  const titleBlock=node('span',null,'quick-copy');
+  titleBlock.append(node('strong',title),node('small',description));
+  trigger.append(icon(graphic),titleBlock,icon('next'));
+  return trigger;
+}
+function homeContent() {
+  const fragment=document.createDocumentFragment();
+  const links=node('div',null,'quick-grid');
+  links.append(
+    quickCard('指令目录',entries.length+' 个词条，按类别浏览','grid','browse'),
+    quickCard('老师划的重点','第 1–5 章与编程题索引','book','review')
+  );
+  fragment.append(links);
+  const visited=recent.map(name=>byName.get(name)).filter(Boolean).slice(0,4);
+  if (visited.length) {
+    const section=node('section',null,'recent');
+    const title=node('h2',null,'block-heading');
+    title.append(icon('clock'),node('span','最近查看'));
+    section.append(title,resultList(visited,{group:false}));
+    fragment.append(section);
+  }
+  return fragment;
+}
+function searchContent() {
+  const fragment=document.createDocumentFragment();
+  const result=searchResults;
+  const heading=shellSection(result.items.length?'搜索结果':'没有匹配词条');
+  heading.classList.add('search-heading');
+  if (result.items.length) heading.append(node('span',result.items.length+' 条','total'));
+  fragment.append(heading);
+  if (result.code?.length>1 && /[\r\n]/.test(state.query)) {
+    const source=node('details',null,'pasted-source');
+    source.append(node('summary','查看粘贴的代码'),node('pre',state.query));
+    fragment.append(source);
+  }
+  const labelOf=entry=>searchHitLabel(entry,state.query,result);
+  if (result.items.length) {
+    const shown=result.items.slice(0,state.count||24);
+    fragment.append(resultList(shown,{labelOf,onOpen:(entry,label)=>entryRoute(entry,{label})}));
+    if (shown.length<result.items.length) {
+      fragment.append(button('显示更多结果','more-button',()=>{
+        state={...state,count:shown.length+24};
+        history.replaceState(state,'',routeHash(state));
+        const scroll=window.scrollY;
+        render();
+        window.scrollTo(0,scroll);
+        articleHost.querySelectorAll('.result-row')[shown.length]?.focus({preventScroll:true});
+      }));
+    }
+  } else {
+    fragment.append(node('p',result.alternatives?.length?'也许你要找下面的词条。':'试试更短的助记符或中文关键词。','empty-note'));
+    if (result.alternatives?.length) fragment.append(resultList(result.alternatives));
+  }
+  return fragment;
+}
+function catalogContent() {
+  const fragment=document.createDocumentFragment();
+  const active=state.category||'all';
+  fragment.append(shellSection('指令目录'));
+  const filter=node('div',null,'catalog-filter');
+  const label=node('label','按类别筛选');
+  label.htmlFor='category-select';
+  const select=node('select');
+  select.id='category-select';
+  select.append(new Option('全部类别','all'));
+  for (const {id,title} of categoriesInOrder) select.append(new Option(title,id));
+  select.value=active;
+  select.addEventListener('change',()=>{
+    setRoute({view:'browse',category:select.value},{replace:true});
+    $('category-select').focus({preventScroll:true});
+  });
+  const selectWrap=node('div',null,'select-wrap');
+  selectWrap.append(select,icon('down'));
+  filter.append(label,selectWrap);
+  fragment.append(filter);
+  if (active==='all') {
+    const list=node('div',null,'category-list');
+    for (const {id,title} of categoriesInOrder) {
+      const count=entries.filter(entry=>entry.category===id).length;
+      const trigger=button(null,'category-row',()=>setRoute({view:'browse',category:id},{focus:true}));
+      trigger.append(icon(categoryIcons[id]),node('strong',title),node('span',count+' 条','total'),icon('next'));
+      list.append(trigger);
+    }
+    fragment.append(list);
+  } else {
+    fragment.append(resultList(byAlphabet.filter(entry=>entry.category===active),{group:false}));
+  }
+  return fragment;
+}
+function reviewContent() {
+  const fragment=document.createDocumentFragment();
+  fragment.append(shellSection('老师划的重点','按章查知识点、PPT 例题和课后题。'));
+  const grid=node('div',null,'chapters');
+  for (const [index,[title,topics]] of reviewChapters.entries()) {
+    const card=node('details',null,'chapter');
+    card.open=state.open?.includes(index)??index===0;
+    card.addEventListener('toggle',()=>{
+      if (state.view!=='review'||!card.isConnected) return;
+      const open=[...grid.children].flatMap((child,i)=>child.open?[i]:[]);
+      state={...state,open};
+      history.replaceState(state,'',routeHash(state));
+    });
+    const summary=node('summary',null);
+    const detail=node('span',null,'chapter-info');
+    detail.append(node('strong',title),node('small',chapterTopics[index]+' 项重点'));
+    summary.append(node('span',String(index+1).padStart(2,'0'),'chapter-no'),detail,icon('down'));
+    card.append(summary);
+    for (const [heading,note,links] of topics) {
+      const topic=node('section',null,'topic');
+      topic.append(node('h2',heading),node('p',note));
+      const actions=node('div',null,'topics-links');
+      for (const [id,label] of links) {
+        const entry=byName.get(id);
+        if (entry) actions.append(button(label,'topic-link',()=>entryRoute(entry)));
+      }
+      topic.append(actions);
+      card.append(topic);
+    }
+    grid.append(card);
+  }
+  fragment.append(grid);
+  return fragment;
+}
+function detailBlock(title,graphic,content,className='') {
+  const result=node('section',null,'detail-block '+className);
+  const heading=node('h2');
+  heading.append(icon(graphic),node('span',title));
+  result.append(heading,content);
+  return result;
+}
+async function copyExample(text,trigger) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+    else {
+      const field=node('textarea');
+      field.value=text;
+      field.style.position='fixed';
+      field.style.opacity='0';
+      document.body.append(field);
+      field.select();
+      const copied=document.execCommand('copy');
+      field.remove();
+      trigger.focus({preventScroll:true});
+      if (!copied) throw Error('clipboard');
+    }
+    toast('已复制例子');
+  } catch {
+    toast('复制失败，可长按代码手动复制');
+  }
+}
+function entryContent() {
+  const entry=byName.get(state.entry);
+  if (!entry) return homeContent();
+  const label=state.label||showName(entry);
+  const fragment=document.createDocumentFragment();
+  const bar=node('nav',null,'detail-navigation');
+  bar.setAttribute('aria-label','词条导航');
+  const parent=state.restore?.view==='detail'?'上一词条':originLabels[state.from]||'查询首页';
+  bar.append(button(parent,'back-button',goBack,'back'));
+  const opening=node('header',null,'entry-header');
+  const metadata=node('div',null,'metadata');
+  const source=entry.page||byCategory.get(entry.category).page;
+  metadata.append(node('span',byCategory.get(entry.category).title,'primary-label'));
+  if (entry.extra) metadata.append(node('span',entry.extra));
+  if (/^\d\d$/.test(source) && !/补充|传统 MASM/.test(entry.extra||'')) metadata.append(node('span','课件 '+source));
+  const heading=node('h1',label,'entry-name');
+  opening.append(metadata,heading,node('p',resultTitle(entry,label),'entry-title'),node('p',entry.meaning,'entry-meaning'));
+  if (label!==showName(entry) || entry.aliases?.some(alias=>/^[A-Z][A-Z0-9]*$/.test(alias))) {
+    const aliasList=[...new Set([showName(entry),...(entry.aliases||[]).filter(alias=>/^[A-Z][A-Z0-9]*$/.test(alias))])].filter(alias=>alias!==label).slice(0,12);
+    if (aliasList.length) {
+      const aliasLine=node('div',null,'alias-line');
+      aliasLine.append(node('span','同义写法'));
+      for (const alias of aliasList) aliasLine.append(button(alias,'alias',()=>{
+        state={...state,label:alias};
+        history.replaceState(state,'',routeHash(state));
+        render();
+        articleHost.querySelector('.entry-name').focus({preventScroll:true});
+      }));
+      opening.append(aliasLine);
+    }
+  }
+  heading.tabIndex=-1;
+  const fields=node('div',null,'detail-fields');
+  let syntax=entry.syntax;
+  if (label!==showName(entry) && syntax.startsWith(entry.name+' ')) syntax=label+syntax.slice(entry.name.length);
+  fields.append(
+    detailBlock('写法','code',node('code',syntax,'syntax'),'signature'),
+    detailBlock('标志位','flag',node('p',entry.flags),'flags')
+  );
+  const example=node('section',null,'example');
+  const exampleHeader=node('div',null,'example-header');
+  const exTitle=node('h2','代码例子');
+  const exText=label!==showName(entry)?entry.example.replace(new RegExp('(^|\\n)'+entry.name+'(?=\\s|$)','g'),'$1'+label):entry.example;
+  const copy=button('复制','copy-button',()=>copyExample(exText,copy),'copy');
+  exampleHeader.append(exTitle,copy);
+  const pre=node('pre');
+  pre.append(node('code',exText));
+  example.append(exampleHeader,pre,node('p',entry.result,'example-result'));
+  fragment.append(bar,opening,fields,example);
+  if (entry.pitfall) fragment.append(detailBlock('易错点','bulb',node('p',entry.pitfall),'tip'));
+  const links=[...new Set((entry.compare||entry.related).map(name=>byName.get(name.replace(/^INT_/,'INT '))||direct.get(normalize(name))))].filter(item=>item && item!==entry);
+  if (links.length) {
+    const section=node('section',null,'related');
+    section.append(node('h2','同类和易混词条','block-heading'),resultList(links,{group:false}));
+    fragment.append(section);
+  }
+  return fragment;
+}
+function render({keepInput=false}={}) {
+  document.body.dataset.view=state.view;
+  const navView=state.view==='detail'?(state.restore?.view==='browse'||state.restore?.view==='review'?state.restore.view:'home'):state.view==='search'?'home':state.view;
+  for (const nav of document.querySelectorAll('.nav-item')) {
+    if (nav.dataset.view===navView) nav.setAttribute('aria-current','page');
+    else nav.removeAttribute('aria-current');
+  }
+  if (!keepInput) input.value=rememberedQuery(state.query||'');
+  $('clear').hidden=!input.value;
+  const content={home:homeContent,search:searchContent,browse:catalogContent,review:reviewContent,detail:entryContent};
+  if (state.view==='search') searchResults=search(state.query);
+  articleHost.replaceChildren(content[state.view]());
+  announcement.textContent=state.view==='search'?`找到 ${searchResults.items.length} 个词条`:'';
+}
+function useQuery(value) {
+  const raw=value.slice(0,16000);
+  if (!raw.trim()) {
+    setRoute({view:'home'},{replace:state.view==='search',keepInput:true});
+    return;
+  }
+  setRoute({view:'search',query:raw},{replace:state.view==='search',keepInput:true});
+}
+function openLookup() {
+  if (state.view==='detail'&&state.restore?.view==='search') goBack();
+  else if (state.view!=='home'&&state.view!=='search') setRoute({view:'home'},{focus:true});
+  else {
+    window.scrollTo(0,0);
+    input.focus({preventScroll:true});
+    input.select();
+  }
+}
+function afterHistory() {
+  const current=history.state;
+  if (!current?.view) return;
+  state=current;
+  render();
+  window.scrollTo(0,scrollingPositions.get(state.uid)||0);
+  focusMain();
+}
+searchForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  if (composition) return;
+  if (state.view!=='search') useQuery(input.value);
+  if (state.view!=='search') return;
+  const entry=searchResults.items[0];
+  if (entry && searchResults.items.length===1) entryRoute(entry,{label:searchHitLabel(entry,state.query,searchResults)});
+  else {input.blur();focusMain();}
+});
+input.addEventListener('input',event=>{if (!composition&&!event.isComposing) useQuery(input.value);});
+input.addEventListener('compositionstart',()=>{composition=true;});
+input.addEventListener('compositionend',()=>{composition=false;useQuery(input.value);});
+input.addEventListener('paste',event=>{
+  const value=event.clipboardData?.getData('text/plain');
+  if (!value||!/[\r\n]/.test(value)) return;
+  event.preventDefault();
+  input.value=rememberedQuery(value);
+  useQuery(value);
+});
+input.addEventListener('keydown',event=>{
+  if (composition||event.isComposing) return;
+  if (event.key==='Escape'&&document.activeElement===input) input.blur();
+  if (event.key==='ArrowDown'&&state.view==='search') {
+    const first=articleHost.querySelector('.result-row');
+    if(first){event.preventDefault();first.focus();}
+  }
+});
+articleHost.addEventListener('keydown',event=>{
+  if (!['ArrowDown','ArrowUp'].includes(event.key)||!event.target.matches('.result-row')) return;
+  const rows=[...articleHost.querySelectorAll('.result-row')];
+  const index=rows.indexOf(event.target);
+  const target=rows[index+(event.key==='ArrowDown'?1:-1)];
+  if (target){event.preventDefault();target.focus();}
+  else if (event.key==='ArrowUp'&&state.view==='search'){event.preventDefault();input.focus();}
+});
+$('clear').addEventListener('click',()=>{
+  input.value='';
+  useQuery('');
+  input.focus();
+});
+$('brand').addEventListener('click',()=>setRoute({view:'home'},{replace:state.view==='home',focus:true}));
+for (const trigger of document.querySelectorAll('.nav-item')) {
+  trigger.addEventListener('click',()=>{
+    if (trigger.dataset.view==='home') openLookup();
+    else if (state.view!==trigger.dataset.view) setRoute({view:trigger.dataset.view},{focus:true});
+  });
+}
+for (const id of ['about','footer-about']) $(id).addEventListener('click',()=>$('about-dialog').showModal());
+document.addEventListener('keydown',event=>{
+  if ((event.key==='/'&&!event.shiftKey&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.target.closest('input,textarea,[contenteditable]'))||
+      (event.key.toLowerCase()==='k'&&(event.ctrlKey||event.metaKey))) {
+    if ($('about-dialog').open) return;
+    event.preventDefault();
+    input.focus();
+    input.select();
+  }
+});
+for (const item of document.querySelectorAll('[data-icon]')) item.replaceChildren(icon(item.dataset.icon));
+history.scrollRestoration='manual';
+addEventListener('popstate',afterHistory);
+let initial={view:'home'};
+const hash=location.hash.slice(1);
+if (hash==='review') initial={view:'review'};
+else if (hash.startsWith('catalog')) {
+  const category=hash.split('/')[1];
+  initial={view:'browse',category:byCategory.has(category)?category:'all'};
+} else if (hash.startsWith('i=')) {
+  try {
+    const entry=decodeURIComponent(hash.slice(2));
+    if (byName.has(entry)) initial={view:'detail',entry};
+  } catch {}
+}
+if (history.state?.view==='search'&&hash==='search') initial=history.state;
+else if (history.state?.view==='detail'&&initial.entry===history.state.entry) initial=history.state;
+setRoute(initial,{replace:true});
+</script>
+<script>(() => {
+  if (!window.isSecureContext || !/^https?:$/.test(location.protocol) || !('serviceWorker' in navigator)) return;
+  const status=document.getElementById('offline-status');
+  status.hidden=false;
+  status.textContent='首次联网打开后会准备离线词库。';
+  function checkCache() {
+    const controller=navigator.serviceWorker.controller;
+    if (!controller) return;
+    const channel=new MessageChannel();
+    const timeout=setTimeout(()=>channel.port1.close(),4000);
+    channel.port1.onmessage=event=>{
+      clearTimeout(timeout);
+      channel.port1.close();
+      if (event.data?.ready) status.textContent='词库已缓存，可以离线查询。';
+    };
+    controller.postMessage({type:'offline-check'},[channel.port2]);
+  }
+  navigator.serviceWorker.addEventListener('controllerchange',checkCache);
+  addEventListener('pageshow',checkCache);
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(checkCache).catch(()=>{
+    status.textContent='当前浏览器未完成离线缓存。';
+  });
+})();
+</script>
+</body>
+</html>
