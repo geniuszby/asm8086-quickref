@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'asm8086-quickref-';
-const CACHE_NAME = CACHE_PREFIX + '729fa094951fd096';
+const CACHE_NAME = CACHE_PREFIX + 'e6c3613f803f2961';
 const HOME = new URL('./', self.registration.scope).href;
 const ASSETS = [
   './', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'

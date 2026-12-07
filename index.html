@@ -250,6 +250,41 @@ body[data-view="home"] .quick-grid { margin-top: 15px; }
   body[data-view="home"] .quick-grid { margin-top: 10px; }
   .alias { min-height: 44px; }
 }
+
+.study-path { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; list-style: none; padding: 0; }
+.study-stage { display: grid; grid-template-columns: 38px minmax(0,1fr) 18px; gap: 10px; align-items: center; width: 100%; height: 100%; min-height: 79px; padding: 9px 11px; border: 1px solid var(--edge); border-radius: 11px; background: var(--surface); text-align: left; }
+.study-stage:hover { border-color: #9abea9; }
+.study-stage > .icon { width: 17px; height: 17px; color: var(--accent); }
+.study-description strong,.study-description > span { display: block; }
+.study-description > span { color: var(--muted); font-size: .85rem; margin-top: 3px; }
+.study-group { margin-bottom: 20px; }
+.study-group .block-heading { margin-bottom: 7px; }
+.example-steps { margin: 5px 0 0; padding-inline-start: 23px; }
+.example-steps li { padding-inline-start: 5px; margin-bottom: 5px; color: var(--ink); }
+.example-steps li::marker { color: var(--accent-strong); font-weight: 700; }
+.explanation-title { font-size: .97rem; margin-top: 12px; }
+.memory { margin-top: 14px; background: var(--wash); border-color: #c8e0d0; }
+.study-exercise { margin-top: 14px; padding: 12px 13px; border: 1px solid var(--edge); border-radius: 11px; background: var(--surface); }
+.study-exercise h2 { font-size: 1rem; margin-bottom: 5px; }
+.study-quiz { margin-top: 7px; }
+.study-quiz summary { min-height: 44px; cursor: pointer; padding-block: 10px; color: var(--accent-strong); font-weight: 700; }
+.quiz-answer { background: var(--wash); padding: 8px 10px; border-radius: 7px; }
+.lesson-pagination { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.lesson-step { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 6px 9px; border: 1px solid var(--edge); border-radius: 8px; background: var(--surface); color: var(--accent-strong); text-align: left; }
+.lesson-step .icon { width: 16px; height: 16px; }
+.lesson-step:hover { background: var(--wash); }
+@media(max-width: 780px) {
+  .study-path { grid-template-columns: 1fr; }
+  .study-stage { min-height: 67px; }
+  .study-description strong { font-size: .97rem; }
+}
+
+.comparison { margin-top: 9px; padding: 1px 11px; background: #fff; border: 1px solid var(--edge); border-radius: 9px; }
+.comparison summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: var(--accent-strong); font-weight: 650; }
+.comparison dl { margin: 0 0 6px; }
+.comparison dl div { display: grid; grid-template-columns: minmax(105px,1fr) minmax(0,2fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--edge); }
+.comparison dt { font-weight: 700; }
+.comparison dd { margin: 0; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -881,6 +916,407 @@ function search(raw) {
   return {items:[]};
 }
 </script>
+<script>const learningPath = [
+  {id:'foundation', title:'先会读代码', description:'认识寄存器和地址，再看懂 MOV 的源与目的。', groups:[
+    ['数值和字节','BASE_CONVERSION RADIX TWOS ASCII BCD ENDIAN'],
+    ['寄存器','AX AL AH BX BL BH CX CL CH DX DL DH SP BP SI DI DS ES SS CS IP FLAGS'],
+    ['寻址与传送','PHYSICAL EA BRACKETS SEG_OVERRIDE MOV OFFSET LEA SEG XCHG XLAT LDS LES NOP']
+  ]},
+  {id:'assembly', title:'定义数据，跑通程序', description:'看懂数据声明和变量属性，写一个能输出、能退出的 DOS 程序。', groups:[
+    ['数据和常量','DB DW DD BYTE WORD DWORD DUP EQU EQUALS DF_DEFINE FWORD DQ QWORD DT TBYTE'],
+    ['属性和布局','TYPE LENGTHOF SIZEOF PTR ORG CURRENT ALIGN EVEN LENGTH SIZE LABEL THIS'],
+    ['程序框架','PROGRAM_FORMAT .MODEL .STACK .DATA .DATA? .CODE @DATA .STARTUP .EXIT END SEGMENT ENDS ASSUME ASSEMBLE'],
+    ['DOS 输入输出','INT~21H DOS09 DOS02 DOS01 DOS4C DOS07 DOS08 DOS0A DISPMSG DISPCRLF DOS_LIBRARY']
+  ]},
+  {id:'arithmetic', title:'算术运算与标志', description:'先算结果，再分清进位和溢出，最后掌握乘除法的隐含寄存器。', groups:[
+    ['加减与状态位','ADD SUB ZF SF CF OF AF PF INC DEC NEG ADC SBB MULTIWORD'],
+    ['乘除与符号扩展','MUL IMUL CBW CWD DIV IDIV'],
+    ['BCD 调整','DAA DAS AAA AAS AAM AAD'],
+    ['读写标志','CLC STC CMC LAHF SAHF PUSHF POPF']
+  ]},
+  {id:'bits', title:'掩码、移位与循环移位', description:'学会清位、置位和测位，再用移位实现乘常数。', groups:[
+    ['掩码和测试','AND OR XOR NOT TEST MASKING'],
+    ['移位和算倍数','SHL SHR SAR SHIFT_MULTIPLY'],
+    ['循环移位','ROL ROR RCL RCR']
+  ]},
+  {id:'control', title:'比较、跳转和数组循环', description:'比较后选对跳转，接着练遍历、求和、求最大值和排序。', groups:[
+    ['分支基础','CMP JMP SHORT Jcc JE JNE'],
+    ['两套大小比较','JB JAE JBE JA JL JGE JLE JG'],
+    ['单个标志的判断','JS JNS JO JNO JP JNP'],
+    ['循环与编程题','LOOP JCXZ LOOPE LOOPNE LOOP_PATTERN ARRAY ARRAY_SUM ARRAY_MAX SORT_PATTERN']
+  ]},
+  {id:'strings', title:'串操作和重复扫描', description:'先确定源、目的和方向，再决定重复几次、什么时候停。', groups:[
+    ['方向与单次操作','DF CLD STD MOVSB MOVSW MOVS LODSB LODSW LODS STOSB STOSW STOS CMPSB CMPSW CMPS SCASB SCASW SCAS'],
+    ['重复前缀','REP REPE REPNE']
+  ]},
+  {id:'procedures', title:'堆栈、子程序与宏', description:'学会成对入栈出栈、传参和返回，再区分宏展开与运行时调用。', groups:[
+    ['堆栈和子程序','PUSH POP CALL RET RETF PROC ENDP PARAMETERS STACK_FRAME HEX_DIGIT'],
+    ['分模块','INCLUDE INCLUDELIB PUBLIC EXTERN EXTRN'],
+    ['宏基础','MACRO ENDM LOCAL REQ AMPERSAND ANGLE ESCAPE PERCENT TEXTEQU EXITM PURGE MACRO_VS_PROC'],
+    ['重复和条件汇编','REPEAT FOR FORC IF IFE IFDEF IFNDEF IFB IFNB IFIDN IFIDNI IFDIF IFDIFI ELSE ENDIF EQ NE LT LE GT GE']
+  ]},
+  {id:'system', title:'中断、端口与处理器控制', description:'结合课程概念了解软件中断、外部中断和端口。', groups:[
+    ['补充知识','INT INTO IRET IF_FLAG TF CLI STI IN OUT HLT WAIT ESC LOCK']
+  ]},
+  {id:'extended', title:'第 6 章与后续扩展', description:'考前先复习前面各阶段。这里按功能对照扩展指令和处理器要求。', groups:[
+    ['位宽和栈','.386 .686 MOVZX MOVSX CWDE CDQ PUSHA POPA PUSHAD POPAD PUSHFD POPFD'],
+    ['扩展串操作','JECXZ MOVSD LODSD STOSD CMPSD SCASD'],
+    ['位测试与交换','BT BTS BTR BTC BSWAP XADD CMPXCHG CPUID'],
+    ['条件置值','SETcc SETE SETNE SETB SETAE SETBE SETA SETL SETGE SETLE SETG SETS SETNS SETO SETNO SETP SETNP'],
+    ['条件传送','CMOVcc CMOVE CMOVNE CMOVB CMOVAE CMOVBE CMOVA CMOVL CMOVGE CMOVLE CMOVG CMOVS CMOVNS CMOVO CMOVNO CMOVP CMOVNP']
+  ]}
+];
+for (const stage of learningPath) {
+  stage.names=stage.groups.flatMap(([,names])=>names.split(' ').map(name=>name.replaceAll('~',' ')));
+}
+const pathNames=learningPath.flatMap(stage=>stage.names);
+const requiredNames=new Set(entries.map(entry=>entry.name));
+if (new Set(pathNames).size!==pathNames.length || pathNames.length!==requiredNames.size || pathNames.some(name=>!requiredNames.has(name))) {
+  throw new Error('学习目录需恰好涵盖每个词条一次');
+}
+const stageByEntry=new Map(learningPath.flatMap(stage=>stage.names.map(name=>[name,stage])));
+</script>
+<script>const lessons=new Map();
+function teach(name,memory,prompt,answer,steps=[]) {
+  lessons.set(name,{memory,prompt,answer,steps});
+}
+for (const [name,memory,prompt,answer,...steps] of [
+  ['MOV','MASM 写成「接收方, 来源」，心里读作左边 ← 右边。见到 [ ] 就先找地址，再去该处取数。','BX=0100H，DS:0100H 存着 1234H。MOV AX,[BX] 后 AX、BX 各是多少？','AX=1234H，BX=0100H。只有 AX 被写入。','BX 给出偏移 0100H，默认段是 DS。','AX 是 16 位寄存器，因此从 DS:0100H 取一个字。','把读出的 1234H 复制给 AX，BX 保持。'],
+  ['XCHG','把两边原值先写在纸上，再交换位置。','AX=0003H、BX=0020H。XCHG AX,BX 后两者各多少？','AX=0020H，BX=0003H。'],
+  ['LEA','把 LEA 展开为「装入有效地址」。像抄门牌号，抄下来的是地址里算出的偏移。','BX=0100H，内存 DS:0100H 存 1234H。LEA AX,[BX] 与 MOV AX,[BX] 分别得到多少？','LEA 得 0100H，MOV 得 1234H。','先用 BX、DI 和位移算出 0106H。','LEA 把偏移直接放入 SI，内存中存的值无需查看。'],
+  ['XLAT','记成「BX 定表，AL 找格，查得的字节覆盖 AL」。','BX 指向 10H、20H、30H，AL=02H，执行 XLAT 后 AL 是多少？','30H。字节表从下标 0 开始。'],
+  ['LDS','名字末尾的 DS 就是会被改变的段寄存器。内存先存偏移字，再存段值字。','远指针两个字依次为 1234H、5678H。LDS SI,ptr 后 DS:SI 是多少？','5678H:1234H。'],
+  ['LES','LES 常用来一次准备串操作的 ES:DI，记「先偏移，后段」。','内存远指针的低地址字是 0010H，后一个字是 2000H。LES DI,ptr 后 ES:DI 是多少？','2000H:0010H。'],
+  ['CBW','B→W，字节变成字，AL 的符号位扩到 AH。','AL=80H，执行 CBW 后 AX 是多少？','FF80H。AL 的最高位为 1，AH 补 FFH。'],
+  ['CWD','W→D，字变成双字。前半 AX 原值保留，DX 全补符号位。','AX=0098H 时做 CWD，DX 会是 FFFFH 吗？','DX=0000H。看 AX 的第 15 位，0098H 的第 15 位是 0。'],
+  ['NOP','No Operation。执行顺序往前走，数据原样。','MOV AX,1 之后插一条 NOP，AX 和标志位如何？','AX 仍为 1，FLAGS 保持。'],
+  ['ADD','结果先截成指定位宽。CF 看无符号进位，OF 看有符号范围。','8 位 FFH 加 01H，结果、CF、OF、ZF 各是多少？','00H，CF=1，OF=0，ZF=1。无符号 255+1 越界，有符号 −1+1 没有越界。','7FH 的有符号值为 127。加 1 的准确结果 128 超出 8 位有符号范围。','低 8 位是 80H，故 OF=1。无符号 127+1 没有第 9 位进位，CF=0。'],
+  ['SUB','左边减右边。CF=1 表示无符号减法借位。','8 位 00H 减 01H，结果和 CF、OF 各是多少？','FFH，CF=1，OF=0。有符号 0−1 仍在范围内。','77H−80H 只保留低 8 位，得 F7H。','无符号 119<128，要借位，CF=1。','有符号 119−(−128)=247，超出 −128～127，OF=1。'],
+  ['INC','INC 加一但保留 CF，可拿来改计数而不抹掉进位。','AL=FFH，原 CF=0。INC AL 后 AL、ZF、CF？','AL=00H，ZF=1，CF=0。'],
+  ['DEC','DEC 减一保留 CF，同时会写 ZF，因此常能接 JNZ。','CX=1，CF=1。DEC CX 后接 JNZ，跳不跳？CF 呢？','CX=0，ZF=1，JNZ 不跳。CF 仍为 1。'],
+  ['NEG','记成 0−原值；求 8 位补码可按位取反再加一。','AL=80H，执行 NEG AL，结果及 OF 是多少？','80H，OF=1。8 位补码容不下 +128。'],
+  ['ADC','C 是 Carry，把上一步留下的进位也加进去。','AX=FFFFH、DX=0002H，执行 ADD AX,1 / ADC DX,0 后 DX:AX？','0003H:0000H。','低字先做 ADD，溢出的第 17 位进入 CF。','高字做 ADC，将这个 CF 与原高字和另一高字相加。'],
+  ['SBB','B 是 Borrow，低字借了位，高字再减 1。','DX:AX=0001H:0000H，SUB AX,1 / SBB DX,0 的完整结果？','0000H:FFFFH。','低字 0000H−1 得 FFFFH，CF=1。','高字按 SBB 规则计算 0001H−0−1，得 0000H。'],
+  ['MUL','看显式操作数是 byte 还是 word。结果位宽翻倍，字节结果在 AX，字结果在 DX:AX。','AL=16，BL=16，MUL BL 后 AX 和 CF？','AX=0100H，CF=1，因为 AH 非零。','BL 是 8 位，所以隐含被乘数是 AL。','20×15=300，300 的十六进制是 012CH，写进 AX。'],
+  ['IMUL','I 对应有符号。先把两边按补码读成整数，再乘。','AL=FEH、BL=03H。执行 IMUL BL，AX 与 CF/OF 是多少？','AX=FFFAH，即 −6。−6 能放进 8 位有符号数，CF=OF=0。'],
+  ['DIV','看除数宽度：一字节除数，商 AL、余 AH；一个字作除数，商 AX、余 DX。','AX=0100H，BL=01H。DIV BL 能把商放入 AL 吗？','不能。商为 256，超过 8 位无符号范围，触发除法异常。','BL 是字节，故用 AX 作被除数。','37=3×10+7，所以商 3、余 7。','AL=03H、AH=07H，组合成 AX=0703H。'],
+  ['IDIV','先扩符号，再做除法。商向零截断，非零余数跟被除数同号。','AX=-7，执行 CWD，BX=3，再 IDIV BX。AX、DX 的十进制值是多少？','AX=−2，DX=−1，因为 −7=(−2)×3+(−1)。','CWD 先把 AX 中的 −13 扩展到 DX:AX。','−13÷5 的商向零取整为 −2，余数由 −13−(−2)×5 得 −3。'],
+  ['AND','与 0 清零，与 1 保持。想清哪一位，掩码哪一位就写 0。','AL=10110101B，只清最低两位，掩码和结果各是什么？','掩码 11111100B，结果 10110100B。','F6H=11110110B，其中 D3、D0 为 0。','BL 初值全 1，所以与掩码后只留下掩码中的 1。'],
+  ['OR','或 1 置一，或 0 保持。想置一的位置在掩码里画 1。','BL=20H，要置 D0、D3，OR 的掩码和结果？','用 09H，结果 29H。'],
+  ['XOR','异或 1 翻转，异或 0 保持。同一个掩码异或两遍会还原。','原值 15H，连续两次 XOR AL,03H，各次结果？','先得 16H，再还原到 15H。'],
+  ['NOT','每一位翻转。跟 NEG 的「翻转后再加一」对照。','AL=00H，NOT AL 得到什么，ZF 会变吗？','得到 FFH。NOT 保留原来的标志，ZF 不随结果更新。'],
+  ['TEST','心里先做 AND，结果只给标志位判断。','AL=08H，TEST AL,09H 后 AL 和 ZF？能据此说 D3、D0 都是 1 吗？','AL 仍为 08H，ZF=0。结果只说明两位至少有一位为 1。'],
+  ['SHL','箭头朝左，空出来的最低位补 0。结果可看成乘 2 后保留定长。','AL=41H，SHL AL,1 后 AL 和 CF？','AL=82H，CF=0。','81H 是 10000001B，原最高位移进 CF。','其余位左移，最低位补 0，得到 00000010B，即 02H。'],
+  ['SHR','逻辑右移从左边补 0，最低位掉进 CF。','AL=05H。SHR AL,1 后 AL 和 CF？','AL=02H，CF=1。等价于无符号 5÷2 的商和余数。'],
+  ['SAR','A 表示 Arithmetic，右移时复制原符号位。','AL=F9H（−7），SAR AL,1 后的有符号值？','−4（FCH）。有符号 IDIV 除以 2 的商则是 −3。'],
+  ['ROL','原最高位从左端出来后回到最低位，CF 同时记下它。','AL=80H，ROL AL,1 后 AL、CF？','AL=01H，CF=1。'],
+  ['ROR','原最低位从右端出来后回到最高位，CF 同时记下它。','AL=03H，ROR AL,1 后 AL、CF？','AL=81H，CF=1。'],
+  ['RCL','C 在名字里，CF 是 8/16 位操作数之外多出的一格。','AL=80H、CF=0，RCL AL,1 后 AL 和 CF？','AL=00H，CF=1。换成 ROL，AL 会是 01H。'],
+  ['RCR','右侧掉进 CF，旧 CF 从左端补回。双字右移时它接高字给的位。','AL=02H、CF=1，RCR AL,1 后 AL、CF？','AL=81H，CF=0。'],
+  ['CMP','把它想成擦掉答案的 SUB：差只用于设置标志。','CMP AX,BX，AX=FFFFH、BX=0001H。JB 和 JL 分别跳吗？','JB 不跳，JL 跳。无符号 65535>1；有符号 −1<1。','两值相等时，AX−BX=0。','零结果让 ZF=1，下一条 JE 因而跳转，AX 和 BX 都没被改写。'],
+  ['JMP','直接把执行位置改到标号。跟 CALL 对照，CALL 还会保存返回地址。','执行 JMP done 后，下方紧接的一条 MOV 会执行吗？','如果它位于当前指令与 done 之间且没有被其他路径执行，本次就跳过。'],
+  ['Jcc','等不等看 ZF。无符号找 A/B 看 CF；有符号找 G/L 看 SF 与 OF。','同样做 CMP AX,BX，为什么 AX=FFFFH、BX=1 时 JB 与 JL 不一样？','JB 比较的是 65535 与 1，JL 比较的是 −1 与 1。'],
+  ['LOOP','先减 CX，再问「还有剩吗」。像每做完一轮就划掉一个次数。','CX=0000H，直接执行 LOOP，CX 会是多少？','FFFFH，并发生跳转。进入循环前可用 JCXZ 筛掉零次。','进入第一轮时 CX=3，先执行 INC AX。','随后 LOOP 让 CX 依次变为 2、1、0。','前两次回跳，第三次走下去。'],
+  ['JCXZ','把它读成「Jump if CX is Zero」，直接查 CX。','CX=0000H、ZF=0，JCXZ 会不会跳？','会。它只检查 CX，ZF 无关。'],
+  ['LOOPE','两道关都过才继续：CX 剩余，且 ZF=1。','执行前 CX=1、ZF=1，LOOPE 跳吗？','不跳。CX 先减为 0，次数用完。'],
+  ['LOOPNE','两道关：CX 剩余，且 ZF=0。','执行前 CX=9、ZF=1，LOOPNE 后 CX 与转移如何？','CX=8，不跳。比较已经相等。'],
+  ['PUSH','8086 栈向低地址长。先给一字腾 2 字节，再把东西放上去。','SP=0100H，PUSH AX 后 SP 和新栈顶在哪？','SP=00FEH，新栈顶是 SS:00FEH。','先 PUSH AX，SP 减 2，栈顶放 AX 的旧值。','再 PUSH BX，SP 再减 2，新栈顶放 BX 的旧值。','要原样恢复，应先 POP BX，再 POP AX。'],
+  ['POP','先取栈顶，再把栈顶指针上移 2。最后压进去的先出来。','依次 PUSH AX、PUSH BX。若要原样恢复，先 POP 谁？','先 POP BX，再 POP AX。'],
+  ['CALL','想成「先记回来从哪开始，再跳过去」。','近 CALL 后，栈顶返回地址指向 CALL 本身还是下一条？','CALL 的下一条指令，其偏移 IP 压入栈。'],
+  ['RET','RET 把保存的续接位置交回 IP。看见带数字先问单位：字节。','近 CALL 声明两个字参数。由被调者清参时 RET 后面写多少？','写 RET 4。两个字共 4 字节，返回地址另由 RET 自己弹出。'],
+  ['RETF','末尾 F 是 Far。远调用跨段，要把 IP 和 CS 一起还回去。','远 CALL 后只执行 RETN 会少恢复什么？','少恢复 CS，栈也不平衡。'],
+  ['REP','先看 CX 是否为 0，非零才执行本轮，然后 CX−1。','CLD 后 CX=2，REP MOVSW，SI 与 DI 增加多少？','两边都增加 4，因为每轮搬一个 2 字节的字。'],
+  ['REPE','E 是 Equal，每轮比较相等才继续。','第一对字节就不同，CX 原为 5，REPE CMPSB 后 CX 和 ZF？','CX=4，ZF=0。第一对已经比较过。'],
+  ['REPNE','NE 是 Not Equal，找到了相等的就停。','CLD 后 REPNE SCASB 在第 2 个字节命中。DI 指在命中字节吗？','DI 指向第 3 个位置，命中项在 ES:[DI−1]。'],
+  ['INT 21H','把 AH 当作服务编号。输出字符串优先记 09H、DS:DX 和结尾 $。','MOV AH,09H / INT 21H 前，还要准备什么？','DS:DX 指向字符串，并在结尾放 ASCII 的 $。'],
+  ['DOS09','09H 输出一串，DX 放偏移，$ 是停止符。','DB "HI",0 是否能作为 DOS 09H 的标准字符串？','结尾要用 $。0 是某些库例程使用的字符串终止符。'],
+  ['MACRO','宏像在每个调用点插入一份代码。形参在汇编时替换。','宏体含本地跳转标号，调用两次会遇到什么问题？','固定的标号会重复定义。用 LOCAL 让每次展开的标号独立。'],
+  ['LOCAL','宏开头用 LOCAL 声明内部标号，每次展开各有名字。','宏第一次和第二次展开后的局部标号是否共用？','不共用。MASM 会给每次展开生成不同的局部符号。'],
+  ['PROC','PROC / ENDP 标出过程边界，CALL / RET 才是运行时进出过程。','执行到 ENDP 会自动返回吗？','不会。控制流程需要执行 RET 或适当的返回指令。'],
+  ['DB','B 对应 byte，逐元素占 1 字节。','DB 3 DUP(0) 占多少字节？','3 字节。DUP 复制三项，每项由 DB 决定为一个字节。'],
+  ['DW','W 对应 word，一个字两字节，低字节放低地址。','DW 1234H 从低到高的两个字节是什么？','34H、12H。'],
+  ['DD','每个 doubleword 是 4 字节。','DD 12345678H 在内存从低址起如何排列？','78H、56H、34H、12H。'],
+  ['TYPE','TYPE 问一个元素几字节，LENGTHOF 问几个，SIZEOF 问共几字节。','data DW 5 DUP(?)。TYPE data？','2，单个字占两个字节。'],
+  ['LENGTHOF','把数组画成若干格，LENGTHOF 是格数。','data DW 5 DUP(?)。LENGTHOF data？','5，数组有五项。'],
+  ['SIZEOF','总字节数是格数乘每格宽度。','data DW 5 DUP(?)。SIZEOF data？','10 字节。'],
+  ['OFFSET','记「起点偏移」。要内容看内存，要门牌用 OFFSET。','MOV DX, OFFSET msg 之后，DX 保存字符还是位置？','保存 msg 在段内的偏移。'],
+  ['PTR','给访问的宽度贴标签。先查访问地址，再按 BYTE/WORD 等宽度读写。','MOV BYTE PTR [BX],1 会写几个字节？','一个字节。WORD PTR 才表示两个字节。']
+]) teach(name,memory,prompt,answer,steps);
+
+const jumpLessons = [
+  ['JE','ZF=1','JE 的 E 是 Equal，相等得到的差为零。','AX=BX','会跳，因为 ZF=1。'],
+  ['JNE','ZF=0','NE 是 Not Equal，有差就跳。','AX=BX','不跳，因为 ZF=1。'],
+  ['JB','CF=1','B 是 Below，无符号左值小于右值需要借位。','AX=0001H、BX=FFFFH','会跳。1<65535，需要借位。'],
+  ['JAE','CF=0','AE 是 Above or Equal。把相等代入，CF=0，也应该跳。','AX=8000H、BX=7FFFH','会跳。按无符号 32768≥32767。'],
+  ['JBE','CF=1 或 ZF=1','小于或等于满足任意一个即可。','AX=BX','会跳，虽然 CF=0，但 ZF=1。'],
+  ['JA','CF=0 且 ZF=0','A 是 Above，比它大且排除相等。','AX=BX','不跳，因为 ZF=1。'],
+  ['JL','SF≠OF','L 是 Less。有符号比较要把符号位与溢出一起看。','AX=8000H、BX=0001H','会跳。−32768<1，减法低 16 位是 7FFFH，SF=0、OF=1。'],
+  ['JGE','SF=OF','GE 是 Greater or Equal。相等时产生零差，也包含在内。','AX=FFFFH、BX=0000H','不跳，因为 −1<0，SF=1、OF=0。'],
+  ['JLE','ZF=1 或 SF≠OF','有符号小于，或差为零，满足一项就跳。','AX=BX','会跳，ZF=1。'],
+  ['JG','ZF=0 且 SF=OF','G 是 Greater，有符号大于要同时排除相等。','AX=FFFFH、BX=0000H','不跳。有符号读法为 −1>0 不成立。'],
+  ['JS','SF=1','S 是 Sign。只检查结果最高位。','SF=1、OF=1','会跳。JS 只看 SF。'],
+  ['JNS','SF=0','NS 通常可记「符号位没置位」，这也包含结果为零。','SF=0、ZF=1','会跳。ZF 不影响 JNS。'],
+  ['JO','OF=1','O 是 Overflow，检查有符号溢出。','OF=1、CF=0','会跳。JO 不读 CF。'],
+  ['JNO','OF=0','NO 是 No Overflow，表示有符号结果没溢出。','OF=0、CF=1','会跳。无符号进位与它无关。'],
+  ['JP','PF=1','P 是 Parity。只数结果低字节里的 1，偶数个就跳。','上一次更新 PF 的结果低字节为 00H','会跳。0 个 1 也是偶数。'],
+  ['JNP','PF=0','不满足偶校验才跳。只数低 8 位。','上一次更新 PF 的结果低字节为 01H','会跳。低字节只有 1 个 1。']
+];
+for (const [name,condition,memory,setup,answer] of jumpLessons) {
+  const prompt=name.length<=3&&['JS','JNS','JO','JNO','JP','JNP'].includes(name)
+    ? `${setup}，${name} 会跳吗？`
+    : `${setup}。执行 CMP AX,BX，再执行 ${name}，会跳吗？`;
+  teach(name,memory,prompt,answer,[`先找到前面哪条指令最后写了相关标志。这一条的条件是 ${condition}。`,'满足条件才转移。Jcc 读取标志位并保留它们。']);
+}
+
+const stringLessons = [
+  ['MOVS','记 M 是 Move，把源复制到目的；两个索引都走。','从 DS:SI 读取，写到 ES:DI。','SI 和 DI'],
+  ['LODS','记 L 是 Load，从串里把一个元素装进累加器；只移动源指针。','从 DS:SI 读到累加器。','SI'],
+  ['STOS','记 ST 是 Store，把累加器存到串；只移动目的指针。','把累加器写到 ES:DI。','DI'],
+  ['CMPS','记 C 是 Compare，先算源减目的，比较后两个指针都走。','比较 DS:SI 与 ES:DI，比较会设置标志。','SI 和 DI'],
+  ['SCAS','记作 Scan，在目的串寻找累加器里的值；只移动 DI。','比较累加器与 ES:DI，比较会设置标志。','DI']
+];
+for (const [base,memory,action,registers] of stringLessons) {
+  for (const [suffix,bytes] of [['B',1],['W',2],['D',4],['',1]]) {
+    const name=base+suffix;
+    const shown=suffix?name:base+'B';
+    const changes=bytes===1?'B 表示 1 字节。':bytes===2?'W 表示 2 字节。':'D 表示 4 字节，需要 80386+。';
+    teach(name,memory+' '+changes,`用 16 位寻址，DF=0，执行一次 ${shown}，${registers} 如何变化？`,
+      `${registers}增加 ${bytes}。若 DF=1，则减去相同步长。`,[action,`本轮完成后，按 DF 让 ${registers} 前进或后退 ${bytes} 字节。`]);
+  }
+}
+
+for (const [name,memory,prompt,answer] of [
+  ['CF','Carry 或 borrow，先按无符号数问有没有多出来或借走的一位。','AL=FFH 加 1，CF 和 OF 分别是多少？','CF=1、OF=0。'],
+  ['OF','Overflow，只看有符号的准确结果能否装进目标位宽。','8 位 127+1，OF？','OF=1。+128 超出上限 127。'],
+  ['ZF','Zero，运算留下的结果全为 0 才置位。','8 位 0100H 截断成 00H，若该运算更新 ZF，ZF 是多少？','ZF=1。看截断后这一位宽的结果。'],
+  ['SF','Sign，是结果位型最高位的直接记录。','16 位结果为 0080H，SF？','SF=0。16 位的符号位在 D15。'],
+  ['AF','Auxiliary，盯住 D3 和 D4 之间的进位或借位。','0FH+01H，AF 和 CF 各是多少？','AF=1，CF=0。'],
+  ['PF','Parity，只数低 8 位的 1。偶数个为 1。','最近一次运算结果是 0101H，PF？','PF=0，低字节 01H 中只有 1 个 1。'],
+  ['DF','Direction，CLD 清零向高地址，STD 置一向低地址。','DF=1 时做一次 MOVSW，索引变化？','SI、DI 都减 2。'],
+  ['CLC','Clear Carry，把 CF 置低。','CLC / ADC AL,0，是否会加上原来 CF 中的 1？','不会。ADC 读到 CLC 清过的 CF。'],
+  ['STC','Set Carry，把 CF 置高。','AL=1，STC / ADC AL,0 后 AL？','AL=2，因 ADC 额外加执行前的 CF=1。'],
+  ['CMC','Complement Carry，只反转 CF。','CF=0、ZF=1，执行 CMC 后？','CF=1、ZF=1。'],
+  ['CLD','Clear Direction，清零后串指针递增。','CLD 后执行一条 LODSW，SI 变化？','SI 增加 2，DI 不受 LODSW 影响。'],
+  ['STD','Set Direction，置一后串指针递减。','STD 后做一次 STOSB，DI 变化？','DI 减少 1。'],
+  ['PUSHF','后缀 F 指 FLAGS，把整份标志字放上栈。','PUSHF 后怎样把那份标志字读进 AX？','POP AX；重新恢复 FLAGS 应使用 POPF。'],
+  ['POPF','后缀 F 指 FLAGS，从栈恢复标志。','PUSHF / CLC / POPF 后 CF 是什么？','恢复到 PUSHF 当时保存的值。'],
+  ['LAHF','把可用的五个低位状态标志装进 AH。','LAHF 会把 OF 放进 AH 吗？','不会。可用位是 SF、ZF、AF、PF、CF。'],
+  ['SAHF','从 AH 把五个低位状态标志存回 FLAGS。','AH=01H 时执行 SAHF，CF 和 OF 如何？','CF=1，OF 保持。'],
+  ['EA','先算偏移，再选段。出现 BP 一般默认 SS。','MOV AX,[BP+SI+4] 默认用哪个段？','SS。显式写段超越前缀时可改用其他段。'],
+  ['PHYSICAL','实模式短式：段值补一个十六进制 0，再加偏移。','1234H:0010H 的物理地址是多少？','12350H。12340H+0010H=12350H。'],
+  ['ENDIAN','小端看低地址，低字节放前面。','DW 1234H，从低地址向高地址读到什么？','先 34H，再 12H。'],
+  ['STACK_FRAME','近调用先画返回 IP，再画保存的 BP。画完两个字从 BP+4 读最近压入的字参数。','近调用先 PUSH AX 再 PUSH BX，执行标准 BP 建栈后，[BP+4] 与 [BP+6] 分别是什么？','[BP+4] 是旧 BX，[BP+6] 是旧 AX。'],
+  ['SHIFT_MULTIPLY','把倍数拆成两个容易移位得到的数。7=8−1，5=4+1。','用移位和加法算 BX 原值的 9 倍，先如何分解？','9x=8x+x。保存 x 后左移三位，再加回原值。'],
+  ['ARRAY_SUM','先清累加器，循环次数用元素个数，指针步长用单个元素的字节数。','有 5 个 DW 元素，CX 初值和每轮指针步长各是多少？','CX=5，步长=2。'],
+  ['ARRAY_MAX','拿首项当擂主，从第二项开始比较。','数组全是负数，可以让初始最大值等于 0 吗？','不行，0 可能压过所有真实元素。初始最大取首项。']
+]) teach(name,memory,prompt,answer);
+
+const extensionConditions = new Map(jumpLessons.map(([name,condition])=>[name.slice(1),condition]));
+for (const entry of entries) {
+  const match=entry.name.match(/^(SET|CMOV)([A-Z]+)$/);
+  if (!match || !extensionConditions.has(match[2])) continue;
+  const set=match[1]==='SET';
+  const condition=extensionConditions.get(match[2]);
+  teach(entry.name,set?`先按 J${match[2]} 读条件。${entry.name} 把成立与否写成 1 或 0。`:
+    `先按 J${match[2]} 读条件。${entry.name} 在条件成立时才复制数据。`,
+    `若条件「${condition}」不成立，${entry.name} 会怎样处理目的操作数？`,
+    set?'写入 0。':'保留目的原值。');
+}
+for (const [name,memory,prompt,answer] of [
+ ['DAA','两个压缩 BCD 字节加完，先修个位，再看是否要修十位。','25H 与 37H 做 ADD 后为 5CH，DAA 后？','62H，个位 C 需进行十进制调整。'],
+ ['DAS','S 对应 Subtraction。压缩 BCD 相减后跟 DAS。','52H−19H 的二进制差是 39H，DAS 后？','33H，个位发生十进制借位。'],
+ ['AAA','A 是加法调整，十进制个位在 AL 的低半，进位给 AH。','MOV AX,0008H / ADD AL,7 / AAA，AX？','0105H，表示十位 1、个位 5。'],
+ ['AAS','十进制减法的个位不足时，把借位体现在 AH。','AH 已保存高位，个位减法发生借位，AAS 对 AH 做什么？','在需要调整时，AH 减 1。'],
+ ['AAM','M 对应 Multiply，将乘法结果除以 10，商和余数分别是十位和个位。','AL=2DH（45），AAM 后 AH 和 AL？','AH=04H、AL=05H。'],
+ ['AAD','D 对应 Divide，除法之前先把 AH、AL 两个十进制数位合成普通二进制数。','AH=03H、AL=07H，AAD 后 AX？','0025H，即十进制 37。'],
+ ['INT','先区分中断向量号和服务编号。INT 21H 里的 21H 是向量，AH 才是 DOS 服务编号。','执行 INT 时，FLAGS、CS 和返回 IP 保存到哪里？','保存到当前栈，供 IRET 恢复。'],
+ ['INTO','名字带 O，先检查 OF。','CF=1 但 OF=0，执行 INTO 会引发中断吗？','不会。INTO 只看 OF。'],
+ ['IRET','给中断返回比远 RET 多恢复一份 FLAGS。','为什么中断服务例程一般不能用普通 RET？','普通 RET 无法把中断保存的 IP、CS、FLAGS 一起恢复。'],
+ ['CLI','Clear Interrupt Enable，清 IF，只管可屏蔽的外部中断。','CLI 后 INT 21H 这种软件中断还执行吗？','执行。IF 不阻止显式的 INT 指令。'],
+ ['STI','Set Interrupt Enable，置 IF。','STI 设置了哪个标志？','IF。可屏蔽外部中断通常在下一条指令之后响应。'],
+ ['IN','顺着数据流读「端口 → AL/AX」。','IN BL,60H 能直接读入 BL 吗？','8086 的目的须为 AL 或 AX。'],
+ ['OUT','顺着数据流读「AL/AX → 端口」。','端口号超过 255 时如何写 OUT？','把端口号装入 DX，然后 OUT DX,AL 或 OUT DX,AX。'],
+ ['HLT','Halt，处理器暂停，等待能唤醒它的事件。','HLT 等同于 DOS 的退出程序吗？','它暂停处理器，DOS 程序结束用 INT 21H 的 AH=4CH。'],
+ ['WAIT','记成等外部 TEST 信号，重点是协调协处理器。','它和 NOP 都属于等待外部信号吗？','WAIT 等信号，NOP 直接执行完。'],
+ ['ESC','旧 8086/协处理器上下文中识别的逃逸编码。','遇到这条时重点先确认哪项信息？','确认处理器环境和对应的协处理器操作。'],
+ ['LOCK','锁是下一条允许加锁的内存读改写操作的前缀。','可以给只写寄存器的 ADD AX,1 加 LOCK 吗？','不能。这里没有可加锁的内存目的操作数。'],
+ ['MOVSX','SX 记作符号扩展，把源的符号位复制到高位。','BL=80H，MOVSX AX,BL 后 AX？','FF80H。'],
+ ['MOVZX','ZX 记作零扩展，高位一律补零。','BL=80H，MOVZX AX,BL 后 AX？','0080H。'],
+ ['CWDE','看 E：在扩展寄存器 EAX 中形成 32 位有符号结果。','AX=FFFFH，CWDE 后 EAX？','FFFFFFFFH。'],
+ ['CDQ','Q 是 64 位的结果宽度。原 EAX 不动，EDX 扩符号。','EAX=80000000H，CDQ 后 EDX？','FFFFFFFFH。'],
+ ['PUSHA','一次入栈八个 16 位位置，SP 位置保存的是开始时的值。','PUSHA 总共让 SP 减多少？','16 字节。'],
+ ['POPA','恢复通用 16 位寄存器时跳过保存 SP 的槽。','POPA 把栈里保存的 SP 读回 SP 吗？','不会，它跳过这个栈槽，SP 随出栈推进。'],
+ ['PUSHAD','D 表示每项是 4 字节，八项总共 32。','PUSHAD 会保存原 ESP 吗？','会，在顺序中的 ESP 槽放入原值。'],
+ ['POPAD','D 表示每项 32 位，恢复时跳过 ESP 槽。','POPAD 对 ESP 槽如何处理？','跳过该槽。ESP 随整个出栈过程前进。'],
+ ['PUSHFD','D 表示 32 位的 EFLAGS。','PUSHFD 压入多少字节？','4。'],
+ ['POPFD','D 表示从栈里取 32 位标志映像。','想和 PUSHFD 配对恢复时，用 POPF 还是 POPFD？','使用 POPFD，保持数据宽度一致。'],
+ ['JECXZ','把它和 JCXZ 对照，名字多了 E，所以检查 ECX。','ECX=00010000H，JECXZ 会跳吗？','不跳。完整的 32 位 ECX 非零。'],
+ ['BT','先记 B 是 Bit，T 是 Test。被选中位的旧值进 CF。','AX=0008H，BT AX,3 后 AX 与 CF？','AX 原样，CF=1。'],
+ ['BTS','先测试旧值，再 Set 这一位。','AX=0，BTS AX,3 后 AX 和 CF？','AX=0008H，CF=0。'],
+ ['BTR','先测试，R 是 Reset，随后清零。','AX=0008H，BTR AX,3 后 AX 和 CF？','AX=0000H，CF=1。'],
+ ['BTC','先测试，C 是 Complement，随后取反这一位。','AX=0008H，BTC AX,3 后 AX 和 CF？','AX=0000H，CF=1。'],
+ ['BSWAP','把每两位十六进制当一组，按字节反转这四组。','EAX=001234ABH，BSWAP EAX 后？','AB341200H。'],
+ ['XADD','先留目的旧值，目的收和，源收旧目的。','AX=4、BX=7，XADD AX,BX 后？','AX=11，BX=4。'],
+ ['CMPXCHG','先比隐含的累加器。相等写目的，不等让累加器记下目的旧值。','AL=1、BL=2、CL=3，CMPXCHG BL,CL 后？','AL=2，BL=2，ZF=0。'],
+ ['SETcc','和 Jcc 用同一套条件；结果变成一个字节 0 或 1。','CMP AX,AX 后执行 SETNE BL，BL？','BL=00H，因为 ZF=1，不相等条件不成立。'],
+ ['CMOVcc','和 Jcc 用同一套条件；条件成立时才传送数值。','ZF=0 时 CMOVE AX,BX 会改 AX 吗？','不会。CMOVE 要求 ZF=1。'],
+ ['CPUID','EAX 选功能叶，再按该叶的说明读取返回值。','EAX=0 时，CPU 厂商字符串来自哪些寄存器？','依次为 EBX、EDX、ECX。']
+]) teach(name,memory,prompt,answer);
+for (const [name,memory,prompt,answer] of [
+ ['DOS01','01H 从标准输入取一个字符并回显，字符在 AL。','输入字符 7 后 AL 是 7 还是 37H？','37H，是字符 7 的 ASCII；转成数值需减 30H。'],
+ ['DOS02','02H 输出一字符，参数放 DL。','想显示字母 A，用哪个寄存器放 41H？','DL 放 41H，AH 置 02H，然后 INT 21H。'],
+ ['DOS07','07H 读单个字符且不回显，通常也不检查 Ctrl+C。','从哪个寄存器取到字符？','AL。'],
+ ['DOS08','08H 读单个字符且不回显，会检查 Ctrl+C。','07H 与 08H 都会把字符显示出来吗？','都不会回显。'],
+ ['DOS0A','把缓冲区画成「容量、实收计数、数据区」，DOS 用 DS:DX 找它。','输入 ABC 再回车，实际字符计数包含回车吗？','不含回车，返回计数为 3。'],
+ ['DOS4C','4CH 退出程序，AL 给退出码。','AX=4C00H 再 INT 21H，含义是什么？','返回 DOS，退出码为 0。'],
+ ['DISPMSG','库版显示以 0 结尾，DOS 09H 版以 $ 结尾。','两种字符串输出的终止符能直接通用吗？','按调用约定分别用 0 或 $。'],
+ ['DISPCRLF','回车返回行首，换行下移一行，通常成对发送 0DH、0AH。','要输出标准的 DOS 换行，先发哪个字节？','先回车 0DH，再换行 0AH。'],
+ ['DOS_LIBRARY','INCLUDE 提供库例程声明。先找例程的输入和输出约定。','为什么不能把每个库例程都当成 INT 21H 用？','库例程有自己的参数约定，通常通过 CALL 进入。'],
+ ['DUP','括号里的模式整块重复，外层数乘括号内项数。','DB 3 DUP(1,2) 占几个字节？','6 字节，产生 1、2、1、2、1、2。'],
+ ['EQU','给一个值起名字。做题先代换，再判断是否占空间。','N EQU 6 本身会分配 6 字节吗？','不会，EQU 定义的是符号。'],
+ ['EQUALS','汇编期的 = 用来更新数值符号。','n=2 后 n=n+1，n 会是多少？','3。它是汇编期常量赋值，不执行 CPU 加法。'],
+ ['SEG','段内地址拆为 SEG 段值、OFFSET 偏移。','装入某段值时，为什么常写 MOV AX,SEG var 再 MOV DS,AX？','段寄存器不能直接接收立即数，需要通过通用寄存器。'],
+ ['CURRENT','把 $ 当成汇编器此刻的位置指针。','msg 开始后定义 5 个字节，此时写 len EQU $−msg，len 是多少？','5。'],
+ ['LENGTH','旧写法重首个 DUP 计数，复习整个数组优先区分 LENGTHOF。','固定初值列表能总用 LENGTH 取完整项数吗？','不能假定它与 LENGTHOF 一样。旧操作符在普通初值列表通常返回 1。'],
+ ['SIZE','旧 SIZE 依赖 LENGTH × TYPE，先分清是不是 SIZEOF。','若课件明确让你计算整个数组总字节数，用什么？','SIZEOF。'],
+ ['SHORT','短跳位移从下一条指令起算。','8086 短跳的有符号 8 位范围是多少？','−128～+127 字节。'],
+ ['THIS','含义是「此处，并赋予某种类型」。','THIS BYTE 会自行向数据段写入一个字节吗？','不会，它产生一个带类型的当前位置表达式。'],
+ ['LABEL','给当前位置加标签并声明类型，共用这块内存。','LABEL WORD 自己会增加两个数据字节吗？','不会。'],
+ ['ORG','把汇编位置计数器放到指定偏移。','ORG 100H 可理解为运行时跳到 0100H 吗？','它调整后续代码或数据的汇编位置；运行时跳转用 JMP 等。'],
+ ['ALIGN','从当前位置向后找第一个能被对齐量整除的位置。','偏移 0005H 处 ALIGN 4 后下个数据在哪？','0008H。'],
+ ['EVEN','偶数对齐，即按 2 字节边界。','当前位置 0007H，EVEN 后的位置？','0008H。'],
+ ['.MODEL','先选程序内存模型，再写简化分段。','课程常用哪个模型？','SMALL。'],
+ ['.STACK','栈段的尺寸按字节写。','写 .STACK 100H 是分配多少字节？','256 字节。'],
+ ['.DATA','在这里安放已初始化数据，运行时用正确的 DS 去找。','变量已声明，访问前还需注意什么？','初始化 DS；课件用 .STARTUP 或显式装入 @DATA。'],
+ ['.DATA?','问号帮助记住未初始化数据段。','能否在第一次写入之前依赖这个缓冲区的内容？','不应依赖。'],
+ ['.CODE','这里放 CPU 要执行的指令。','DB、DW 与 MOV 一般分别放在哪里？','前者常放数据段，MOV 放代码段。'],
+ ['.STARTUP','课内 16 位 MASM 里，它为入口生成启动代码。','写了 .STARTUP 之后还需要手动初始化 DS 吗？','标准简化段示例中通常已由它生成初始化代码。'],
+ ['.EXIT','它生成退出程序的代码；END 是源文件结束。','程序运行要回到 DOS，.EXIT 和 END 哪个负责生成退出代码？','.EXIT。'],
+ ['END','为当前汇编模块收尾，可给出程序入口。','写了 END 能自动替代 DOS 退出指令吗？','不能，退出需通过 .EXIT 或相应的 INT 21H 服务。'],
+ ['@DATA','把数据组的段值交给 AX，再交给 DS。','MOV DS,@DATA 在原始 8086 可用吗？','不能直接把立即数送给段寄存器。先 MOV AX,@DATA，再 MOV DS,AX。'],
+ ['SEGMENT','用名字开段，最后用相同名字 ENDS。','段定义和装段寄存器是同一件事吗？','段定义由汇编器处理，寄存器由运行时指令赋值。'],
+ ['ENDS','S 提醒你对应的是 SEGMENT。','过程结尾用 ENDS 还是 ENDP？','ENDP，ENDS 结束段。'],
+ ['ASSUME','告诉汇编器某个段寄存器和符号段应怎样对应。','写了 ASSUME DS:data 后还需初始化 DS 吗？','需要。ASSUME 本身不写 CPU 寄存器。'],
+ ['ENDP','对应 PROC，划定过程定义的结束。','运行碰到过程末尾，靠什么返回？','RET 等返回指令；ENDP 是汇编指示。'],
+ ['INCLUDE','把另一个源码文件接进当前汇编模块。','更适合用 INCLUDE 引入接口声明还是链接二进制库？','接口声明。链接库用 INCLUDELIB。'],
+ ['INCLUDELIB','名字带 LIB，向链接阶段指定库。','写了 INCLUDELIB，外部过程的参数约定是否自动知道？','仍需对应的声明或接口文件。'],
+ ['PUBLIC','把本模块的符号公布给别的模块。','PUBLIC foo 的 foo 应在哪儿定义？','在提供 foo 的模块里定义。'],
+ ['EXTERN','EX 是外部，声明在别处定义的符号。','引用其他模块的过程时，当前模块用 PUBLIC 还是 EXTERN？','用 EXTERN 声明，提供模块可用 PUBLIC。'],
+ ['EXTRN','认作 EXTERN 的传统写法。','EXTRN 与 PUBLIC 分别用于哪一侧？','EXTRN 用在引用的一侧，PUBLIC 用在定义并导出的一侧。'],
+ ['ENDM','M 是 Macro，宏及重复展开块都由它收尾。','REPEAT 块用 ENDM 还是 ENDIF？','ENDM。'],
+ ['PURGE','用来清掉宏定义名称。','PURGE 会删除之前已经展开的机器码吗？','不会，它影响后续对名字的展开。'],
+ ['EXITM','退出本次宏展开，通常配合条件汇编。','EXITM 与 RET 的阶段有何区别？','EXITM 在汇编时工作；RET 在 CPU 运行时返回。'],
+ ['REPEAT','数字先，展开块重复这个次数。','REPEAT 3 中一条 NOP 会产生几条？','展开为三条 NOP。'],
+ ['FOR','每个列表元素分别代入形参一次。','FOR 接收 3 个实际项，宏块展开多少次？','3 次。'],
+ ['FORC','C 指字符，逐个字符代入。','FORC 的字符串有 4 个字符，会迭代几次？','4 次。'],
+ ['ELSE','条件不成立时使用的备选汇编分支。','IF 条件成立时，ELSE 的块会一起生成吗？','不会，只展开命中的分支。'],
+ ['ENDIF','像右括号一样关闭正在处理的 IF 块。','ENDIF 会生成一条跳转机器指令吗？','不会。'],
+ ['AMPERSAND','宏中用 & 把替换后的片段接到名称上。','把变量编号与前缀拼成标签，该想起哪个操作符？','&，按 MASM 宏文本替换规则使用。'],
+ ['PERCENT','先算表达式，再把结果作为宏实参处理。','常量表达式还没算就直接按文字替换时，应考虑什么？','用 % 先求表达式的值。'],
+ ['ANGLE','尖括号可把其中的标点、逗号和空格包在一个文本实参里。','想让含逗号的文本留在同一个宏实参内，如何表示？','用尖括号包住文本。'],
+ ['ESCAPE','! 用来写出本来会被宏处理为特殊符号的字符。','文本里需要保留特殊符号时想起哪个符号？','!，具体看文本定界的语境。'],
+ ['TEXTEQU','TEXT 提醒你这是文本等价。','需要给一段宏文本取名，TEXTEQU 分配缓冲区吗？','不分配，只定义汇编时使用的文本。'],
+ ['.386','在源程序区分「允许 386 指令」和「机器真的支持」。','在真实 8086 上，仅写 .386 就能执行 MOVZX 吗？','不能，汇编能接受与硬件能执行是两回事。'],
+ ['.686','告诉汇编器可以使用相应级别的指令。','应当先确认哪两件事？','汇编器设置与运行环境的处理器支持。'],
+ ['REQ','Required，提醒调用者不能省去这个形参。','带 REQ 的位置缺少实参，随意留空可以吗？','不行，这是必传参数。']
+]) teach(name,memory,prompt,answer);
+
+for (const [name,bytes] of [['DF_DEFINE',6],['DQ',8],['DT',10],['BYTE',1],['WORD',2],['DWORD',4],['FWORD',6],['QWORD',8],['TBYTE',10]]) {
+  const entry=entries.find(item=>item.name===name);
+  const label=entry.display||name;
+  teach(name,`把 ${label} 和 ${bytes} 字节绑在一起。数组步长看元素的字节数。`,
+    `三项各占 ${label} 对应的宽度，一共占几个字节？`,`${bytes*3} 字节。每项 ${bytes} 字节，共三项。`);
+}
+for (const [name,trueWhen] of [
+  ['IF','常量条件非零'],['IFE','常量条件为零'],['IFDEF','符号已定义'],['IFNDEF','符号未定义'],
+  ['IFB','传入文本为空'],['IFNB','传入文本非空'],['IFIDN','两段文本相同且区分大小写'],
+  ['IFIDNI','两段文本相同且不区分大小写'],['IFDIF','两段文本不同且区分大小写'],['IFDIFI','两段文本不同且不区分大小写']
+]) teach(name,`${name} 看的是汇编期条件：${trueWhen}时展开自己的分支。`,
+   `若 ${trueWhen}，${name} 会采用哪一段？`,'采用当前条件的正文。如果有 ELSE，它的块不会被本次选中。');
+for (const [name,operator] of [['EQ','等于'],['NE','不等于'],['LT','小于'],['LE','小于或等于'],['GT','大于'],['GE','大于或等于']]) {
+  teach(name,`${name} 读成「${operator}」，放在 MASM 的常量表达式里比较。`,
+    `汇编期表达式 3 ${name} 3 的条件成立吗？`,
+    ['EQ','LE','GE'].includes(name)?'成立，两个值相等。':'不成立，两个值相等。');
+}
+for (const [name,memory,prompt,answer] of [
+ ['IF_FLAG','Interrupt Enable 控制可屏蔽外部中断。','屏蔽外部可屏蔽中断时 IF 为多少？','IF=0。'],
+ ['TF','Trap Flag，可用于执行指令后的单步陷阱。','程序调试中想逐条执行，哪个标志跟单步有关？','TF。'],
+ ['AX','累加器。定乘除题先圈出 AX、AL 和 AH。','8086 执行 MUL BL 时，哪个寄存器接收乘积？','AX，因为 BL 是 8 位。'],
+ ['BX','想到 base。8086 数据寻址可用 BX，也可用 BP、SI、DI。','XLAT 需要表首偏移，放 BX 还是 DX？','放 BX。'],
+ ['CX','想到 count。LOOP 用 CX，移位次数可用其低半 CL。','LOOP 会检查 ZF 来决定回跳吗？','普通 LOOP 使用减后的 CX。'],
+ ['DX','把它和 AX 拼成 DX:AX，DX 是高字。','16 位 DIV 后余数到哪里？','DX，商在 AX。'],
+ ['SP','Stack Pointer，SS:SP 是栈顶；栈向低地址扩展。','SP=0100H，普通 PUSH 后 SP？','00FEH。'],
+ ['BP','以 BP 为基址时，默认段通常是 SS。','MOV AX,[BP+2] 从哪个默认段读？','SS。'],
+ ['SI','Source Index；带 SI 的串源通常是 DS:SI。','MOVSB 的串源地址由哪两个寄存器确定？','通常是 DS:SI。'],
+ ['DI','Destination Index；串目的固定用 ES:DI。','STOSW 写到哪个段？','ES。'],
+ ['DS','Data Segment，通常给普通数据做默认段。','MOV AX,[BX+SI] 默认使用 SS 还是 DS？','DS。'],
+ ['ES','Extra Segment，串操作的目的段。','MOVSW 的目的段通常可以用段超越改掉吗？','无法对串目的改用别的段。'],
+ ['SS','Stack Segment，PUSH、POP、CALL 走这个段的栈。','栈顶由 SS 与哪个寄存器合用？','SP。'],
+ ['CS','Code Segment，和 IP 配对指向取指位置。','段内 JMP 会更换 CS 吗？','段内 JMP 只改变 IP。'],
+ ['IP','Instruction Pointer，是指令的段内偏移。','远跳转除了 IP 还会改变哪个寄存器？','CS。'],
+ ['FLAGS','拆开记。CF/OF 做算术判断，ZF/SF/PF 记结果，DF 管方向。','JZ 读取哪个标志？','ZF。'],
+ ['RADIX','按数字的后缀来认。没有后缀的课程数字通常是十进制。','92H 是十进制的 92 吗？','92H 是十六进制，换算为十进制 146。'],
+ ['TWOS','求负数的固定宽度补码，先写正数的二进制，取反再加一。','8 位补码 −5 的十六进制位型是什么？','FBH。05H 按位取反为 FAH，再加 1。'],
+ ['ASCII','记住字符 0 的编码 30H，数字字符减 30H 才变成数。','字符 9 的编码是谁？','39H。'],
+ ['BCD','压缩 BCD 每个半字节只装一位十进制数字。','压缩 BCD 59H 表示什么值？按无符号整数解释又是多少？','BCD 是十进制 59；按普通整数解释是 89。'],
+ ['ASSEMBLE','汇编产生目标文件，链接解决外部符号并生成可执行文件。','汇编成功后，找不到外部过程，先查哪一环？','查链接时使用的目标模块和库。'],
+ ['ARRAY','元素下标乘元素宽度才得到相对首址的字节偏移。','DW 数组的下标 3，离第一项几个字节？','6 字节。'],
+ ['MULTIWORD','低位的 CF 像接力棒交给高位的 ADC 或 SBB。','先算高字再算低字，可以得到低字进位吗？','不能把低字进位正确传上。先算低字，再用 ADC 算高字。'],
+ ['LOOP_PATTERN','每次看入口、循环体、指针更新、退出四处。','要让空数组执行零次，用 LOOP 前先检查谁？','检查 CX，可用 JCXZ。'],
+ ['BRACKETS','中括号内算地址，靠目标宽度决定读多少字节。','MOV AX,[BX] 读内存，因此会改 BX 吗？','BX 只是给出地址，通常不变。'],
+ ['SEG_OVERRIDE','段寄存器冒号可以显式覆盖普通内存操作数的默认段。','MOV AX,DS:[BP] 从哪个段读？','DS。没有前缀才默认 SS。'],
+ ['PARAMETERS','传少量数值可用寄存器，共享变量要约定位置，栈能传更多参数。','递归子程序各次调用要保存不同的参数，哪种方式通常更方便？','栈。每次调用能有自己的栈帧。'],
+ ['BASE_CONVERSION','二进制与十六进制一次换四位，其他进制换算想位权或除基取余。','10110111B 转十六进制？','0B7H。分成 1011 和 0111。'],
+ ['PROGRAM_FORMAT','先声明内存和数据，设置入口，最后分清退出与汇编结束。','执行完要返回 DOS，由 END 还是 .EXIT 负责？','.EXIT 负责生成退出代码；END 结束模块。'],
+ ['MASKING','清位用 AND 掩码把目标位置写 0，置位、翻转和检查的目标位置写 1。','要清第 0、3 位，该用哪条指令和哪个 8 位掩码？','AND，0F6H。'],
+ ['SORT_PATTERN','一趟把当前未排序范围的最大值送到末尾。','5 项数组第一趟做几次相邻比较？','4 次。之后已确定的末尾元素可跳过。'],
+ ['HEX_DIGIT','先屏蔽出低四位，数字区走 30H，A～F 还要加 7。','AL 低四位是 0FH，应输出什么 ASCII？','46H，也就是 F。'],
+ ['MACRO_VS_PROC','宏按文本在调用处展开，子程序用 CALL 共用同一实现。','两次使用同一个宏，代码体通常出现几次？','展开两次。子程序则可以通过两次 CALL 共用一个过程体。']
+]) teach(name,memory,prompt,answer);
+
+for (const [parent,high,low] of [['AX','AH','AL'],['BX','BH','BL'],['CX','CH','CL'],['DX','DH','DL']]) {
+  teach(high,`H 是 High，${high} 是 ${parent} 的高 8 位。`,
+    `${parent}=1234H，${high} 当前是多少？`,'12H，低 8 位仍是 34H。');
+  teach(low,`L 是 Low，${low} 是 ${parent} 的低 8 位。`,
+    `${parent}=1234H，给 ${low} 写入 56H，${parent} 变成多少？`,'1256H，高 8 位 12H 保留。');
+}
+const lessonComparisons = [
+  {names:['MOV','LEA','OFFSET'], title:'问自己拿的是值还是地址', rows:[
+    ['MOV AX,[BX]','去内存取一个字'],['LEA AX,[BX+SI+4]','计算括号中的偏移'],['MOV AX,OFFSET label','装入符号的偏移']
+  ]},
+  {names:['ADD','ADC','SUB','SBB','INC','DEC'], title:'有没有用到执行前的 CF？', rows:[
+    ['ADD / SUB','直接加或减，并更新 CF'],['ADC / SBB','把旧 CF 当作进位或借位参与计算'],['INC / DEC','只加一或减一，保留 CF']
+  ]},
+  {names:['MUL','IMUL','DIV','IDIV'], title:'先看操作数宽度', rows:[
+    ['字节乘法','AL × 源 → AX'],['字乘法','AX × 源 → DX:AX'],
+    ['字节除法','AX ÷ 源 → 商 AL、余数 AH'],['字除法','DX:AX ÷ 源 → 商 AX、余数 DX']
+  ]},
+  {names:['MASKING','AND','OR','XOR','TEST','NOT'], title:'掩码中的 0 和 1 代表什么', rows:[
+    ['AND','0 清位，1 保持'],['OR','0 保持，1 置位'],['XOR','0 保持，1 翻转'],['TEST','按 AND 计算，只更新标志']
+  ]},
+  {names:['SHL','SHR','SAR','ROL','ROR','RCL','RCR'],title:'想象空位由谁来补', rows:[
+    ['SHL / SHR','另一端补 0'],['SAR','高位补原符号位'],['ROL / ROR','移出的位绕回另一端'],['RCL / RCR','移出端进 CF，另一端进旧 CF']
+  ]},
+  {names:['CMP','TEST','SUB','AND'],title:'计算后写回吗？',rows:[
+    ['CMP / SUB','都按减法设置标志，只有 SUB 写回结果'],['TEST / AND','都按与运算设置标志，只有 AND 写回结果']
+  ]},
+  {names:['Jcc','JE','JNE','JB','JAE','JBE','JA','JL','JGE','JLE','JG'],title:'CMP 左值, 右值之后选哪条？',rows:[
+    ['= / ≠','JE / JNE，两种解释都适用'],['无符号 < / ≥','JB / JAE'],['无符号 ≤ / >','JBE / JA'],['有符号 < / ≥','JL / JGE'],['有符号 ≤ / >','JLE / JG']
+  ]},
+  {names:['LOOP','JCXZ','LOOPE','LOOPNE'],title:'计数由谁改？',rows:[
+    ['JCXZ','直接看 CX，不减少次数'],['LOOP','先减 CX，减后非零就跳'],['LOOPE','先减 CX，还要 ZF=1'],['LOOPNE','先减 CX，还要 ZF=0']
+  ]},
+  {names:['REP','REPE','REPNE','SCASB','CMPSB'],title:'哪两件事会让重复结束？',rows:[
+    ['REP MOVSB','CX 到 0 就停'],['REPE CMPSB','CX 到 0，或发现一对不等'],['REPNE SCASB','CX 到 0，或找到了相等项']
+  ]},
+  {names:['CALL','RET','RETF','STACK_FRAME','PUSH','POP'],title:'从栈顶一层一层数',rows:[
+    ['近 CALL / RET','保存或恢复返回 IP'],['远 CALL / RETF','保存或恢复返回 CS:IP'],['带立即数的 RET','返回后额外清指定字节数的参数']
+  ]},
+  {names:['TYPE','SIZEOF','LENGTHOF'],title:'把 DW 5 DUP(?) 画成五格',rows:[
+    ['TYPE','一格 2 字节'],['LENGTHOF','一共 5 格'],['SIZEOF','总共 10 字节']
+  ]}
+];
+</script>
 <script>const $ = id => document.getElementById(id);
 const input = $('query');
 const articleHost = $('main');
@@ -908,7 +1344,7 @@ const icons = {
 };
 const categoryIcons={data:'layers',math:'sum',bits:'code',flow:'route',strings:'list',flags:'flag',stack:'layers',system:'terminal',masm:'code',ext:'grid',concepts:'book'};
 const categoriesInOrder = categories.map(([id, title])=>({id,title}));
-const byAlphabet = [...entries].sort((a,b)=>showName(a).localeCompare(showName(b),'en')||a.title.localeCompare(b.title,'zh'));
+const studyOrder=pathNames.map(name=>byName.get(name));
 const chapterTopics = reviewChapters.map(([,topics])=>topics.length);
 const mnemonicAliases = {JNC:'无进位时跳转',JC:'有进位时跳转',JZ:'结果为零时跳转',JNZ:'结果非零时跳转',JNB:'无符号不小于时跳转',SAL:'算术左移',REPZ:'结果仍为零时重复',REPNZ:'结果仍非零时重复'};
 const originLabels = {home:'查询首页',search:'搜索结果',browse:'指令目录',review:'复习重点'};
@@ -975,7 +1411,7 @@ function searchHitLabel(entry,query,result) {
 }
 function routeHash(next) {
   if (next.view==='detail') return '#i='+encodeURIComponent(next.entry);
-  if (next.view==='browse') return '#catalog'+(next.category&&next.category!=='all'?'/'+next.category:'');
+  if (next.view==='browse') return '#catalog'+(next.stage?'/stage/'+next.stage:next.category&&next.category!=='all'?'/'+next.category:'');
   if (next.view==='review') return '#review';
   if (next.view==='search') return '#search';
   return location.pathname+location.search;
@@ -999,7 +1435,7 @@ function entryRoute(entry,{label=showName(entry),from=state.view,restore=state,q
 }
 function goBack() {
   if (state.restore) history.back();
-  else setRoute({view:'home'},{replace:true,focus:true});
+  else setRoute({view:state.view==='browse'?'browse':'home'},{replace:true,focus:true});
 }
 function resultRow(entry,{label=showName(entry),subtitle,group=true,onOpen}={}) {
   const trigger=button(null,'result-row',onOpen||(()=>entryRoute(entry,{label})));
@@ -1031,7 +1467,7 @@ function homeContent() {
   const fragment=document.createDocumentFragment();
   const links=node('div',null,'quick-grid');
   links.append(
-    quickCard('指令目录',entries.length+' 个词条，按类别浏览','grid','browse'),
+    quickCard('指令目录','从基础到应用，按顺序复习','grid','browse'),
     quickCard('老师划的重点','第 1–5 章与编程题索引','book','review')
   );
   fragment.append(links);
@@ -1079,14 +1515,25 @@ function searchContent() {
 }
 function catalogContent() {
   const fragment=document.createDocumentFragment();
+  const stage=learningPath.find(item=>item.id===state.stage);
+  if (stage) {
+    fragment.append(button('学习目录','back-button',goBack,'back'));
+    fragment.append(shellSection(stage.title,stage.description));
+    for (const [group,names] of stage.groups) {
+      const block=node('section',null,'study-group');
+      block.append(node('h2',group,'block-heading'),resultList(names.split(' ').map(name=>byName.get(name.replaceAll('~',' '))),{group:false}));
+      fragment.append(block);
+    }
+    return fragment;
+  }
   const active=state.category||'all';
-  fragment.append(shellSection('指令目录'));
+  fragment.append(shellSection('学习目录','按阶段复习，点进词条后可直接读上一条或下一条。'));
   const filter=node('div',null,'catalog-filter');
-  const label=node('label','按类别筛选');
+  const label=node('label','查看范围');
   label.htmlFor='category-select';
   const select=node('select');
   select.id='category-select';
-  select.append(new Option('全部类别','all'));
+  select.append(new Option('全部 · 按学习顺序','all'));
   for (const {id,title} of categoriesInOrder) select.append(new Option(title,id));
   select.value=active;
   select.addEventListener('change',()=>{
@@ -1098,16 +1545,19 @@ function catalogContent() {
   filter.append(label,selectWrap);
   fragment.append(filter);
   if (active==='all') {
-    const list=node('div',null,'category-list');
-    for (const {id,title} of categoriesInOrder) {
-      const count=entries.filter(entry=>entry.category===id).length;
-      const trigger=button(null,'category-row',()=>setRoute({view:'browse',category:id},{focus:true}));
-      trigger.append(icon(categoryIcons[id]),node('strong',title),node('span',count+' 条','total'),icon('next'));
-      list.append(trigger);
+    const list=node('ol',null,'study-path');
+    for (const [index,stage] of learningPath.entries()) {
+      const item=node('li');
+      const trigger=button(null,'study-stage',()=>setRoute({view:'browse',stage:stage.id},{focus:true}));
+      const description=node('span',null,'study-description');
+      description.append(node('strong',stage.title),node('span',stage.description));
+      trigger.append(node('span',String(index+1).padStart(2,'0'),'chapter-no'),description,icon('next'));
+      item.append(trigger);
+      list.append(item);
     }
     fragment.append(list);
   } else {
-    fragment.append(resultList(byAlphabet.filter(entry=>entry.category===active),{group:false}));
+    fragment.append(resultList(studyOrder.filter(entry=>entry.category===active),{group:false}));
   }
   return fragment;
 }
@@ -1179,7 +1629,7 @@ function entryContent() {
   const fragment=document.createDocumentFragment();
   const bar=node('nav',null,'detail-navigation');
   bar.setAttribute('aria-label','词条导航');
-  const parent=state.restore?.view==='detail'?'上一词条':originLabels[state.from]||'查询首页';
+  const parent=state.restore?.view==='detail'?'上一词条':state.restore?.stage?'本阶段目录':originLabels[state.from]||'查询首页';
   bar.append(button(parent,'back-button',goBack,'back'));
   const opening=node('header',null,'entry-header');
   const metadata=node('div',null,'metadata');
@@ -1220,9 +1670,60 @@ function entryContent() {
   const pre=node('pre');
   pre.append(node('code',exText));
   example.append(exampleHeader,pre,node('p',entry.result,'example-result'));
+  const lesson=lessons.get(entry.name);
+  if (lesson?.steps.length) {
+    const steps=node('ol',null,'example-steps');
+    lesson.steps.forEach(step=>steps.append(node('li',step)));
+    example.append(node('h3','例子怎么推','explanation-title'),steps);
+  }
   fragment.append(bar,opening,fields,example);
+  if (lesson) fragment.append(detailBlock('记忆方法','bulb',node('p',lesson.memory),'memory'));
   if (entry.pitfall) fragment.append(detailBlock('易错点','bulb',node('p',entry.pitfall),'tip'));
+  if (lesson?.prompt && lesson?.answer) {
+    const quiz=node('details',null,'study-quiz');
+    quiz.append(node('summary','自测 · 展开看答案'),node('p',lesson.answer,'quiz-answer'));
+    const exercise=node('section',null,'study-exercise');
+    exercise.append(node('h2','练一题'),node('p',lesson.prompt),quiz);
+    fragment.append(exercise);
+  }
+  const comparisons=lessonComparisons.filter(topic=>topic.names.includes(entry.name));
+  for (const topic of comparisons) {
+    const comparison=node('details',null,'comparison');
+    comparison.append(node('summary',topic.title));
+    const list=node('dl');
+    for (const [name,description] of topic.rows) {
+      const row=node('div');
+      row.append(node('dt',name),node('dd',description));
+      list.append(row);
+    }
+    comparison.append(list);
+    fragment.append(comparison);
+  }
   const links=[...new Set((entry.compare||entry.related).map(name=>byName.get(name.replace(/^INT_/,'INT '))||direct.get(normalize(name))))].filter(item=>item && item!==entry);
+  const stage=stageByEntry.get(entry.name);
+  if (state.restore?.view==='browse' && stage) {
+    const origin=state.restore;
+    const inCategory=origin.category&&origin.category!=='all';
+    const sequence=inCategory?studyOrder.filter(item=>item.category===origin.category):stage.names.map(name=>byName.get(name));
+    const position=sequence.indexOf(entry);
+    const nextBar=node('nav',null,'lesson-pagination');
+    nextBar.setAttribute('aria-label','按顺序复习');
+    const move=(target,prefix,graphic)=>{
+      if (!target) return;
+      nextBar.append(button(prefix+' '+showName(target),'lesson-step',()=>{
+        recent=[target.name,...recent.filter(name=>name!==target.name)].slice(0,6);
+        try {localStorage.setItem('asm-quickref-recent-v1',JSON.stringify(recent));} catch {}
+        setRoute({...state,entry:target.name,label:showName(target)},{replace:true,focus:true});
+      },graphic));
+    };
+    move(sequence[position-1],'上一条','back');
+    move(sequence[position+1],'下一条','next');
+    if (nextBar.childElementCount) fragment.append(nextBar);
+    if (!inCategory && position===sequence.length-1) {
+      const later=learningPath[learningPath.indexOf(stage)+1];
+      if (later) fragment.append(button('下一阶段 · '+later.title,'more-button',()=>setRoute({view:'browse',stage:later.id},{focus:true}),'next'));
+    }
+  }
   if (links.length) {
     const section=node('section',null,'related');
     section.append(node('h2','同类和易混词条','block-heading'),resultList(links,{group:false}));
@@ -1333,8 +1834,8 @@ let initial={view:'home'};
 const hash=location.hash.slice(1);
 if (hash==='review') initial={view:'review'};
 else if (hash.startsWith('catalog')) {
-  const category=hash.split('/')[1];
-  initial={view:'browse',category:byCategory.has(category)?category:'all'};
+  const [,kind,id]=hash.split('/');
+  initial=kind==='stage'&&learningPath.some(stage=>stage.id===id)?{view:'browse',stage:id}:{view:'browse',category:byCategory.has(kind)?kind:'all'};
 } else if (hash.startsWith('i=')) {
   try {
     const entry=decodeURIComponent(hash.slice(2));
